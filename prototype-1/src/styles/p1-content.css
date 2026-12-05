@@ -1,0 +1,51 @@
+/* Space for editorial copy; existing artwork and page hierarchy remain intact. */
+[data-design="1"] .release-banner-copy { max-width: 610px; padding-block: 20px; }
+[data-design="1"] .release-banner h1 { max-width: 14ch; margin-bottom: 12px; font-size: clamp(2.1rem, 3.2vw, 3rem); }
+[data-design="1"] .release-banner-introduction { max-width: 55ch; margin: 0 0 16px; color: #e1e5eb; font-size: .92rem; line-height: 1.55; text-wrap: pretty; }
+[data-design="1"] .release-banner .button-link { margin-top: 14px; }
+[data-design="1"] .release-featured-introduction { font-size: .8rem; line-height: 1.45; margin: 8px 0 0; color: #c2c9d3; }
+[data-design="1"] .release-spotlight .release-hero { height: 480px; }
+[data-design="1"] .release-side-preview { height: 480px; }
+[data-design="1"] .release-spotlight .release-hero-info { gap: 8px; padding: 16px; }
+[data-design="1"] .release-latest-news .p1-news-card:first-child .editorial-card-image { aspect-ratio: 16 / 5; }
+[data-design="1"] .release-latest-news .p1-news-card:first-child .editorial-summary { margin: 8px 0 0; font-size: .84rem; line-height: 1.5; max-width: 85ch; }
+[data-design="1"] .p1-game-introduction { max-width: 68ch; color: #ced4dd; line-height: 1.7; }
+[data-design="1"] .p1-game-introduction p { margin: 0 0 16px; }
+[data-design="1"] .p1-game-introduction a { display: inline-block; margin: 0 16px 12px 0; font-size: .85rem; }
+[data-design="1"] .p2-detail-description { white-space: pre-line; line-height: 1.65; }
+[data-design="1"] .p1-edition-links { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-bottom: 12px; font-size: .85rem; }
+[data-design="1"] .p1-edition-links .p1-editorial-link { margin: 0; }
+[data-design="1"] .p1-experience-context { display: block; margin-top: 12px; font-size: .75rem; line-height: 1.5; max-width: 48ch; }
+[data-design="1"] .p1-experience-grid a { min-height: 235px; }
+[data-design="1"] .game-card-description { font-size: .8rem; line-height: 1.5; margin: 8px 0; }
+[data-design="1"] .p1-calendar-month { display: grid; gap: 6px; font-size: .8rem; }
+[data-design="1"] .p1-calendar-month input { color-scheme: dark; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 8px; }
+[data-design="1"] .p1-calendar-detail { color: var(--muted); font-size: .8rem; line-height: 1.6; }
+[data-design="1"] .p1-calendar-detail summary { cursor: pointer; color: var(--accent); padding-block: 8px; }
+[data-design="1"] .p1-calendar-detail ul { padding-left: 18px; }
+[data-design="1"] .p1-calendar-detail li { margin-bottom: 10px; }
+[data-design="1"] .p1-calendar-detail p { margin: 8px 0; }
+[data-design="1"] .guide-game-context { color: var(--muted); line-height: 1.6; }
+@media (min-width: 901px) and (max-width: 1100px) {
+  [data-design="1"] .release-latest-news .p1-news-card:first-child { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  [data-design="1"] .release-latest-news .p1-news-card:first-child .editorial-card-image { aspect-ratio: 16 / 9; }
+  [data-design="1"] .release-spotlight .release-hero { grid-template-columns: minmax(0, 65fr) minmax(0, 35fr); }
+}
+@media (max-width: 900px) {
+  [data-design="1"] .release-spotlight .release-hero { height: auto; }
+}
+@media (max-width: 640px) {
+  [data-design="1"] .release-banner-introduction { font-size: .86rem; }
+}
+
+[data-design="1"] .release-synopsis-compact { display: none; }
+[data-design="1"] .p1-related-label { display: block; margin-bottom: 5px; color: var(--accent); font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; }
+[data-design="1"] .p1-experience-grid small { display: block; margin-top: 8px; line-height: 1.6; max-width: 42ch; }
+@media (min-width: 901px) and (max-width: 1100px) {
+  [data-design="1"] .release-banner-introduction { max-width: 380px; }
+  [data-design="1"] .release-synopsis-full { display: none; }
+  [data-design="1"] .release-synopsis-compact { display: inline; }
+}
+
+[data-design="1"] .p1-platform-launch { display: block; margin-bottom: 8px; font-size: .85rem; }
+[data-design="1"] .p1-platform-launch strong { display: block; }

@@ -1,3 +1,4 @@
+import { DemoGuide } from '../../../prototype-2/src/components/navigation/DemoGuide'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { FormEvent, MouseEvent } from 'react'
 import { Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
@@ -122,7 +123,7 @@ export function AppShell() {
       {isOpen && <Navigation label="Compact navigation" onNavigate={closeNavigation} items={design === '1' ? p1Navigation : undefined} />}
     </div>
     <div className="content-region">
-      <main id="main-content" tabIndex={-1} ref={main}><Outlet /></main>
+      <main id="main-content" tabIndex={-1} ref={main}><DemoGuide /><Outlet /></main>
       <footer className="prototype-note">{design === '1' ? 'Student prototype · Sources shown with each item' : 'Class prototype · External player ratings · Canada / CAD prices'}</footer>
     </div>
   </div>

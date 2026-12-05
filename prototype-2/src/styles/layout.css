@@ -58,3 +58,7 @@ main { max-width: 1440px; margin: 0 auto; min-width: 0; overflow-anchor: none; }
   .section-header { flex-wrap: wrap; }
   .empty-state { padding: 24px 16px; }
 }
+
+@media (min-width: 1024px) {
+  [data-design="2"] .app-header-compact-only { display: none; }
+}

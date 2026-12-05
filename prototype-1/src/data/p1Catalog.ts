@@ -1,5 +1,6 @@
 import type { Game } from './types'
 import { games } from './games'
+import { p1Introductions } from './p1Introductions'
 import { modernWarfare4 } from './p1FeaturedGames'
 export interface ReviewSnapshot { positivePercent: number; total: number; scope: string; sourceUrl: string; checkedOn: string }
 export interface P1Game extends Game { reviewSnapshot: ReviewSnapshot | null }
@@ -426,6 +427,18 @@ export const p1NewGames: readonly P1Game[] = [
   }
 ]
 const sourcedMissingEvents: Record<string, NonNullable<Game['releaseInfo']>> = {
+  'hela-of-mice-and-magic': {
+    trailerUrl: 'https://www.microids.com/fr/hela-of-mice-magic-enchantera-les-joueurs-du-monde-entier-le-1er-decembre-2026/',
+    events: [{ date: '2026-12-01', platforms: ['PC', 'PlayStation', 'Xbox', 'Nintendo'], platformLabel: 'PC / PlayStation 5 / Xbox Series X|S / Nintendo Switch 2', kind: 'Initial release', sourceUrl: 'https://www.microids.com/fr/hela-of-mice-magic-enchantera-les-joueurs-du-monde-entier-le-1er-decembre-2026/', checkedOn: '2026-11-20' }],
+  },
+  'dragon-quest-monsters-the-withered-world': {
+    trailerUrl: 'https://www.dragonquest.com/dqmtww/en_US/',
+    events: [
+      { date: '2026-12-03', platforms: ['PlayStation', 'Xbox', 'Nintendo'], platformLabel: 'PlayStation 5 / Xbox Series X|S / Nintendo Switch / Switch 2', kind: 'Initial release', sourceUrl: 'https://www.square-enix.com/asia/newsportal/en/topics/dragonquest-monsters4/post05.html', checkedOn: '2026-11-20' },
+      { date: '2026-12-03', platforms: ['PC'], platformLabel: 'PC (Xbox on PC)', kind: 'Platform release', sourceUrl: 'https://www.square-enix.com/asia/newsportal/en/topics/dragonquest-monsters4/post05.html', checkedOn: '2026-11-20' },
+      { date: '2026-12-04', platforms: ['PC'], platformLabel: 'PC (Steam)', kind: 'Platform release', sourceUrl: 'https://www.square-enix.com/asia/newsportal/en/topics/dragonquest-monsters4/post05.html', checkedOn: '2026-11-20' },
+    ],
+  },
   'fatal-fury-city-of-the-wolves': {
     trailerUrl: 'https://www.snk-corp.co.jp/official/fatalfury-cotw/',
     events: [{ date: '2026-10-22', platforms: ['Nintendo'], platformLabel: 'Nintendo Switch 2 (digital)', kind: 'Platform release', sourceUrl: 'https://www.snk-corp.co.jp/us/press/2026/fatal-fury-city-of-the-wolves-now-available-on-nintendo-switch-2-take-the-heat-of-battle-anywhere-anytime/', checkedOn: '2026-10-24' }],
@@ -435,7 +448,13 @@ const sourcedMissingEvents: Record<string, NonNullable<Game['releaseInfo']>> = {
     events: [{ date: '2026-10-06', platforms: ['PC', 'PlayStation', 'Xbox'], platformLabel: 'PC / PlayStation 5 / Xbox Series X|S', kind: 'Initial release', sourceUrl: 'https://starwarsgalacticracer.com/news/star-wars-galactic-racer-is-out-now/', checkedOn: '2026-10-24' }],
   },
 }
+// The 2018 original is a PS4 release. PC belongs to the separate Remastered record.
+const spiderManOriginal: Pick<Game, 'platforms' | 'cover' | 'screenshots'> = {
+  platforms: ['PlayStation'],
+  cover: { src: '/assets/p1-spider-man-original-art.jpg', alt: 'Marvel’s Spider-Man — original PS4 promotional artwork', kind: 'official' },
+  screenshots: [{ src: '/assets/p1-spider-man-original-scene.jpg', alt: 'Marvel’s Spider-Man — original PS4 gameplay screenshot', kind: 'official' }],
+}
 export const p1Catalog: readonly Game[] = [...games, ...p1NewGames, modernWarfare4].map(game => ({
-  ...game, releaseInfo: game.releaseInfo ?? sourcedMissingEvents[game.id], playerRating: null, criticScore: null, ratingCount: 0, recommendationPercent: null, popularity: 0,
+  ...game, ...(game.id === 'marvels-spider-man' ? spiderManOriginal : {}), description: p1Introductions[game.id]?.short ?? game.description, releaseInfo: game.releaseInfo ?? sourcedMissingEvents[game.id], playerRating: null, criticScore: null, ratingCount: 0, recommendationPercent: null, popularity: 0,
 }))
 export function p1Review(game: Game) { return [modernWarfare4, ...p1NewGames].find(item => item.id === game.id)?.reviewSnapshot ?? null }

@@ -15,6 +15,7 @@ export const p1Navigation: readonly NavigationGroup[] = [
     { label: 'News', to: '/news' },
     { label: 'Games', to: '/games' },
     { label: 'Release Calendar', to: '/calendar' },
+    { label: 'Experience', to: '/experience' },
     { label: 'Guides', to: '/guides' },
   ] },
 ]

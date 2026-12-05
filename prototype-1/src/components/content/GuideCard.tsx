@@ -13,7 +13,7 @@ export function GuideCard({ guide, catalog = games }: { guide: Guide; catalog?: 
       <h3 id={`${guide.id}-title`}><DesignLink to={`/guides/${guide.id}`}>{guide.title}</DesignLink></h3>
       <p className="editorial-summary">{guide.summary}</p>
       <div className="guide-meta"><span>Difficulty: {guide.difficulty}</span><span>Updated <time dateTime={guide.updatedDate}>{formatDate(guide.updatedDate)}</time></span></div>
-      <DesignLink className="editorial-read-label" to={`/guides/${guide.id}`}>Read guide <span aria-hidden="true">↗</span></DesignLink>
+      <DesignLink className="editorial-read-label" to={`/guides/${guide.id}`}>Read guide <span aria-hidden="true">→</span></DesignLink>
     </div>
   </article>
 }

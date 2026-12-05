@@ -2,15 +2,17 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { LocalImage } from '../common/LocalImage'
 import { compactCount, formatRating, p2Games } from '../../data/p2Catalog'
+import { desktopRatingsForGame } from '../../data/p2DesktopContent'
 import { minimumRankingReviews, rankedGames, rankingCohorts } from '../../utils/p2Rankings'
 
-const cohorts = rankingCohorts(p2Games)
+const gamesWithRatings = p2Games.map(game => ({ ...game, ratings: desktopRatingsForGame(game) }))
+const cohorts = rankingCohorts(gamesWithRatings)
 export function P2Rankings() {
   const [cohortKey, setCohortKey] = useState(cohorts[0].key)
   const [boundaries, setBoundaries] = useState({ start: true, end: true })
   const rail = useRef<HTMLOListElement>(null)
   const cohort = cohorts.find(item => item.key === cohortKey) ?? cohorts[0]
-  const entries = rankedGames(p2Games, cohort)
+  const entries = rankedGames(gamesWithRatings, cohort)
 
   useEffect(() => {
     const node = rail.current

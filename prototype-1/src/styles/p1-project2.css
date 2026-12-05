@@ -1,0 +1,138 @@
+.p1-experience-heading, .p1-catalog-links { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 18px; }
+.p1-experience-heading h1 { margin: 0 0 12px; font-size: clamp(2rem, 5vw, 3.4rem); }
+.p1-experience-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.p1-experience-grid a {
+  position: relative; isolation: isolate; display: flex; align-items: end; overflow: hidden; min-height: 172px;
+  padding: 18px; border-radius: 8px; background: #152137; color: white; text-decoration: none;
+}
+.p1-experience-grid img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.p1-experience-grid a::after { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(0deg, #070d17 0%, #070d17d9 30%, #070d1710 90%); }
+.p1-experience-grid strong { display: block; font-size: clamp(1.1rem, 2.4vw, 1.55rem); }
+.p1-experience-grid small { color: #e0e9f5; }
+.p1-catalog-links { justify-content: flex-start; margin-bottom: 14px; }
+.p1-editorial-link { display: inline-block; margin-bottom: 10px; }
+.p1-core-feature { min-width: 0; }
+[data-design="1"] :is(.p2-games-page, .p2-recommendations, .p2-detail-page) { min-width: 0; display: grid; gap: 14px; }
+[data-design="1"] .p2-game-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+[data-design="1"] .p2-game-grid[data-view="list"] { grid-template-columns: minmax(0, 1fr); }
+[data-design="1"] .p2-game-grid[data-view="list"] .p2-game-card { display: grid; grid-template-columns: minmax(110px, 26%) minmax(0, 1fr); align-items: start; }
+[data-design="1"] .p2-game-card { min-width: 0; overflow: hidden; background: #101a2a; border: 1px solid #2c3e56; border-radius: 8px; }
+[data-design="1"] .p2-card-cover { display: block; aspect-ratio: 16 / 9; }
+[data-design="1"] .p2-card-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+[data-design="1"] .p2-card-body { display: grid; gap: 7px; padding: 12px; overflow-wrap: anywhere; }
+[data-design="1"] .p2-card-body :is(h3, p) { margin: 0; }
+[data-design="1"] :is(.p2-card-kicker, .p2-library-price, .p2-card-rating) { display: grid; gap: 3px; }
+[data-design="1"] :is(.p2-card-rating, .p2-library-price) span { color: var(--muted); font-size: .85rem; }
+[data-design="1"] :is(.p2-games-tools, .p2-filters, .p2-search, .p2-detail-facts) { display: grid; gap: 10px; min-width: 0; }
+[data-design="1"] .p2-filters { grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr)); }
+[data-design="1"] .p2-filters label { display: grid; gap: 4px; }
+[data-design="1"] :is(.p2-search > div, .p2-games-view, .p2-active-filters, .p2-detail-actions) { display: flex; gap: 8px; flex-wrap: wrap; }
+[data-design="1"] .p2-detail-hero { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 18px; align-items: start; }
+[data-design="1"] .p2-detail-cover img { width: 100%; max-height: 260px; object-fit: cover; border-radius: 8px; }
+[data-design="1"] .p2-detail-page img { max-width: 100%; }
+[data-design="1"] :is(.p2-detail-page, .p2-games-page) :is(button, select, input) {
+  min-height: 40px; max-width: 100%; color: var(--text); background: var(--surface-raised);
+  border: 1px solid var(--border); border-radius: 6px; padding: 5px 9px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .p1-experience-grid img { transition: transform 180ms ease; }
+  .p1-experience-grid a:is(:hover, :focus-visible) img { transform: scale(1.04); }
+}
+@media (max-width: 950px) {
+  [data-design="1"] .p2-game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .p1-experience-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 590px) {
+  .p1-experience-grid, [data-design="1"] .p2-detail-hero { grid-template-columns: minmax(0, 1fr); }
+  [data-design="1"] .p2-game-grid { gap: 8px; }
+  [data-design="1"] .p2-game-grid[data-view="list"] .p2-game-card { grid-template-columns: minmax(0, 1fr); }
+}
+
+[data-design="1"] .p2-detail-page :is(.p2-detail-intro, .p2-detail-section) {
+  padding: clamp(12px, 2vw, 22px); border: 1px solid var(--border); border-radius: 9px; background: #101a2a;
+}
+[data-design="1"] :is(.p2-detail-jump, .p2-detail-library-actions) { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+[data-design="1"] .p2-detail-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 18px; align-items: start; }
+[data-design="1"] :is(.p2-detail-main, .p2-guide-body, .p2-guide-entries, .p2-guides-page) { display: grid; gap: 12px; }
+[data-design="1"] .p2-guide-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+[data-design="1"] .p2-guide-card { min-width: 0; padding: 14px; background: #101a2a; border-radius: 8px; }
+[data-design="1"] .p2-guide-cover img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+[data-design="1"] .p2-guide-game figure { margin: 0; }
+@media (max-width: 730px) {
+  [data-design="1"] :is(.p2-detail-layout, .p2-guide-grid) { grid-template-columns: minmax(0, 1fr); }
+}
+
+.p1-trailer-spotlight { scroll-margin-top: calc(var(--p1-header-height, 80px) + 12px); }
+.p1-trailer-layout {
+  display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); align-items: start; gap: clamp(12px, 2vw, 24px);
+}
+.p1-trailer-layout .p2-media {
+  background: var(--surface); padding: clamp(10px, 1.6vw, 20px); border: 1px solid var(--border); border-radius: 9px;
+}
+.release-home .p1-trailer-layout .p2-media-stage > img { object-fit: contain; }
+.p1-trailer-layout .p2-media-stage:fullscreen { width: 100%; height: 100%; border-radius: 0; }
+.p1-trailer-layout .p2-media-side h3 { margin: 0; font-size: clamp(1.25rem, 2.2vw, 1.8rem); }
+.p1-trailer-layout .p2-media-side a { justify-self: start; }
+.p1-trailer-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.p1-trailer-choices button {
+  display: grid; min-width: 0; padding: 0; overflow: hidden; text-align: left; cursor: pointer;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text);
+}
+.release-home .p1-trailer-choices img { aspect-ratio: 16 / 9; height: auto; }
+.p1-trailer-choices span { padding: 8px; min-height: 44px; overflow-wrap: anywhere; font-size: .85rem; }
+.p1-trailer-choices button:is(:hover, [aria-pressed="true"]) { border-color: var(--accent); background: var(--surface-raised); }
+.p1-experience-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.p1-experience-grid a:nth-child(-n+2) { grid-column: span 2; min-height: clamp(220px, 22vw, 340px); }
+.p1-experience-heading > div { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+[data-design="1"] .p2-recommendation-preferences { background: var(--surface); border-color: var(--border); }
+@media (min-width: 951px) and (max-width: 1599px) {
+  [data-design="1"] .p2-game-grid:not([data-view="list"]) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 950px) {
+  .p1-trailer-layout { grid-template-columns: minmax(0, 1fr); }
+  .p1-trailer-choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .p1-experience-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 590px) {
+  .p1-trailer-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .p1-experience-grid { grid-template-columns: minmax(0, 1fr); }
+  .p1-experience-grid a:nth-child(-n+2) { grid-column: auto; min-height: 200px; }
+}
+@media (max-width: 460px) {
+  [data-design="1"] .p2-game-grid:not([data-view="list"]) { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* The release storefront leads with artwork while preserving the shared controls. */
+[data-design="1"] .p2-games-page .page-header { margin: 0; padding-bottom: 12px; }
+[data-design="1"] .p2-games-tools { gap: 8px; }
+[data-design="1"] .p2-games-tools .p2-search { gap: 5px; margin: 0; }
+[data-design="1"] .p2-games-tools .p2-search > div {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+}
+[data-design="1"] .p2-games-tools .p2-search input { width: 100%; min-width: 0; }
+[data-design="1"] .p2-games-tools .p2-search button {
+  color: #07171b; background: #66d5e6; border-color: transparent; padding-inline: 16px;
+}
+[data-design="1"] .p2-games-tools .p2-search button:hover { background: #a1e9f3; }
+[data-design="1"] .p2-games-tools .p2-filters { align-items: end; }
+[data-design="1"] .p2-games-tools .p2-reset { justify-self: start; }
+[data-design="1"] .p2-games-tools .p2-filter-note { margin: 0; color: var(--muted); font-size: .85rem; }
+[data-design="1"] .p2-games-page .p2-results-heading {
+  display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 16px;
+}
+[data-design="1"] .p2-games-page .p2-results-heading :is(h2, p) { margin: 0; }
+[data-design="1"] .p2-games-page .p2-results-heading p { color: var(--muted); }
+[data-design="1"] .p2-games-view button[aria-pressed="true"] { border-color: var(--accent); }
+[data-design="1"] .p2-game-card:is(:hover, :focus-within) { border-color: var(--accent); }
+[data-design="1"] .p2-card-cover img { object-fit: contain; background: #0c1119; }
+[data-design="1"] .p2-card-body h3 { font-size: clamp(1.05rem, 1.55vw, 1.35rem); line-height: 1.2; }
+[data-design="1"] .p2-detail-intro { display: flex; flex-direction: column; }
+[data-design="1"] .p2-detail-intro > .eyebrow { order: -2; margin: 0; color: var(--accent); }
+[data-design="1"] .p2-detail-intro > h1 { order: -1; margin: 6px 0 12px; overflow-wrap: anywhere; line-height: 1.08; }
+[data-design="1"] .p2-detail-intro .p2-detail-cover img { display: block; aspect-ratio: 460 / 215; object-fit: contain; background: #0c1119; }
+[data-design="1"] .p2-detail-intro .p2-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+[data-design="1"] .p2-detail-intro .p2-facts dt { font-size: .8rem; color: var(--muted); }
+[data-design="1"] .p2-detail-intro .p2-facts dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 550px) {
+  [data-design="1"] .p2-games-tools .p2-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -1,0 +1,137 @@
+[data-design="2"]:has(.p2-compare-page) {
+  color-scheme: dark;
+  --background: #101010;
+  --surface: #202020;
+  --surface-raised: #2b2b2b;
+  --text: #f5f5f5;
+  --muted: #b8b8b8;
+  --border: #383838;
+  --accent: #c2f0e0;
+  --focus: #aee5d4;
+  --nav-background: #141414;
+  --nav-text: #eee;
+  --nav-border: #282828;
+}
+.p2-compare-page { display: grid; gap: 16px; max-width: 1240px; min-width: 0; margin-inline: auto; }
+.p2-compare-page > a { justify-self: start; }
+.p2-compare-page a { color: var(--accent); }
+.p2-compare-page .page-header { margin: 0; }
+.p2-compare-toolbar, .p2-compare-empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  padding: 14px;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #191919;
+}
+.p2-compare-toolbar label { flex: 1; max-width: 320px; min-width: 0; }
+.p2-compare-page label { display: grid; gap: 5px; font-size: .78rem; color: var(--muted); }
+.p2-compare-page select, .p2-compare-page button,
+.p2-compare-tray button, [data-design="2"] .p2-games-page .p2-compare-toggle {
+  min-height: 42px;
+  padding: 6px 10px;
+  border: 1px solid #494949;
+  border-radius: 7px;
+  background: #262626;
+  color: #f5f5f5;
+  font-size: .8rem;
+}
+.p2-compare-page select { width: 100%; min-width: 0; }
+.p2-compare-toolbar p, .p2-compare-help { margin: 0; color: var(--muted); font-size: .83rem; }
+.p2-compare-scroll {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-color: #699384 #202020;
+  border: 1px solid #383838;
+  border-radius: 10px;
+}
+.p2-compare-scroll table { width: 100%; border-collapse: separate; border-spacing: 0; background: #191919; }
+.p2-compare-scroll :is(td, th) { padding: 13px; text-align: left; vertical-align: top; border-bottom: 1px solid #383838; border-right: 1px solid #383838; }
+.p2-compare-scroll tr > :first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 102px;
+  width: 12%;
+  background: #222;
+  font-size: .85rem;
+}
+.p2-compare-scroll tr > :not(:first-child) { min-width: 208px; width: 29%; font-size: .85rem; overflow-wrap: anywhere; }
+.p2-compare-scroll tr > :last-child { border-right: 0; }
+.p2-compare-scroll tbody tr:last-child > * { border-bottom: 0; }
+.p2-compare-scroll th h2 { margin: 8px 0; font-size: 1.05rem; }
+.p2-compare-scroll th button { margin-top: 7px; }
+.p2-compare-scroll p { margin: 3px 0; color: var(--muted); font-size: .78rem; }
+.p2-compare-cover { display: block; overflow: hidden; border-radius: 6px; }
+.p2-compare-cover img { display: block; width: 100%; aspect-ratio: 460 / 215; object-fit: cover; }
+.p2-compare-different > :first-child { background: #25332e; }
+.p2-compare-different td { background: #1d2622; }
+.p2-compare-different small { display: block; margin-top: 4px; color: #bfe4d4; font-size: .7rem; font-weight: 500; }
+.p2-compare-values { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.p2-compare-price { margin-top: 8px; }
+.p2-compare-price strong { color: #c2f0e0; font-size: 1rem; }
+[data-design="2"] .p2-games-page .p2-compare-toggle { justify-self: start; align-self: start; }
+[data-design="2"] .p2-games-page .p2-compare-toggle[aria-pressed="true"] { color: #ddf9ee; background: #263931; border-color: #6c9a88; }
+[data-design="2"] .p2-games-page .p2-compare-toggle:disabled, .p2-compare-tray button:disabled { opacity: .5; cursor: default; }
+[data-design="2"] .p2-games-page [data-view="list"] .p2-compare-toggle { grid-column: 1; }
+:is(.p2-games-page, .p2-library-page):has(.p2-compare-tray) { padding-bottom: 124px; }
+.p2-compare-tray {
+  position: fixed;
+  z-index: 15;
+  inset: auto 16px 12px calc(var(--sidebar-width) + 16px);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding: 10px;
+  border: 1px solid #537264;
+  border-radius: 10px;
+  background: #18231f;
+  box-shadow: 0 10px 36px #0009;
+  color: #edf9f2;
+}
+.p2-compare-tray > strong { font-size: .86rem; }
+.p2-tray-games { display: flex; gap: 6px; min-width: 0; overflow-x: auto; }
+.p2-tray-game { display: flex; align-items: center; gap: 5px; min-width: 105px; padding-left: 5px; border-radius: 5px; background: #24352d; font-size: .76rem; }
+.p2-tray-game span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p2-tray-game img { display: block; flex: 0 0 34px; width: 34px; aspect-ratio: 460 / 215; object-fit: cover; }
+.p2-tray-game button { flex: 0 0 38px; min-width: 38px; padding: 0; }
+.p2-tray-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.p2-tray-actions button:last-child { color: #101b19; background: #c2f0e0; border-color: #c2f0e0; font-weight: 700; }
+@media (max-width: 1023px) { .p2-compare-tray { left: 12px; right: 12px; } }
+@media (max-width: 660px) {
+  .p2-compare-tray { grid-template-columns: minmax(0, 1fr) auto; bottom: 8px; }
+  .p2-tray-games { grid-row: 2; grid-column: 1 / -1; }
+  .p2-tray-actions { grid-row: 1; grid-column: 2; }
+  .p2-tray-game img { display: none; }
+  .p2-compare-scroll :is(td, th) { padding: 9px; }
+  .p2-compare-scroll tr > :first-child { min-width: 88px; }
+}
+
+.p2-compare-toolbar .p2-differences-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  cursor: pointer;
+}
+.p2-differences-toggle input { margin: 0; accent-color: var(--accent); }
+.p2-compare-overview { display: grid; min-width: 0; gap: 8px; }
+.p2-compare-overview h2, .p2-compare-section-title { margin: 0; font-size: 1.15rem; }
+.p2-compare-overview th[scope="col"] { color: var(--accent); background: var(--surface-raised); }
+.p2-compare-overview th, .p2-compare-overview td { padding-block: 9px; }
+.p2-compare-scroll tr:not(.p2-compare-different) .p2-compare-status { display: block; margin-top: 4px; color: var(--muted); font-size: .7rem; font-weight: 500; }
+.p2-rating-records { min-width: 0; padding: 0 14px; border: 1px solid var(--border); border-radius: 10px; }
+.p2-rating-records summary { padding-block: 12px; cursor: pointer; color: var(--accent); }
+.p2-rating-records section { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; padding-bottom: 14px; }
+.p2-rating-records h3 { margin: 0 0 8px; font-size: 1rem; }
+.p2-rating-records li { font-size: .85rem; }
+.p2-rating-records p { margin: 3px 0; color: var(--muted); font-size: .78rem; }

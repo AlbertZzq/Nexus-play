@@ -1,34 +1,29 @@
-# NexusPlay · Prototype 1 (standalone)
+# NexusPlay · Prototype 1
 
-An editorial release-discovery prototype: GTA VI hero, featured carousel, news, release calendar, recent/upcoming catalogue and three internal guides.
+A cinematic editorial storefront with the original Home, News, Release Calendar and editorial guides. Experience adds picture-led links to the shared Project 2 workflows. The canonical 36-game catalogue, collection, recommendations, comparison, 3D Showroom, mobile screens and study runner are imported from the sibling prototype-2 folder.
 
-## Run
+## Local run
 
-```powershell
-npm ci
-npm run dev
-```
+From the repository root, use Node.js 24 and install both locked dependency sets.
 
-Open http://127.0.0.1:5173/.
+    npm --prefix prototype-2 ci
+    npm --prefix prototype-1 ci
 
-Build/preview:
+Start the shared pairing server in one terminal, then start each site in a separate terminal.
 
-```powershell
-npm run build
-npm run preview
-```
+    npm --prefix prototype-2 run pairing
+    npm --prefix prototype-1 run dev
+    npm --prefix prototype-2 run dev:lan
 
-Preview: http://127.0.0.1:4173/
+- Prototype 1 experience: http://127.0.0.1:5173/experience
+- Prototype 2 home: http://127.0.0.1:5175/
+- Matched mobile entry points: /mobile/a on Prototype 1 and /mobile/b on Prototype 2. Both variants remain available on both sites.
+- For a physical phone, run Prototype 1 with npm run dev -- --host 0.0.0.0 from its own folder and open the computer's Wi-Fi IPv4 address on port 5173. The shared Socket.IO service stays on port 3102 and both Vite sites proxy requests to it.
 
-## Routes
+## Catalogue and comparison
 
-`/`, `/news`, `/games`, `/games/:slug`, `/calendar`, `/guides`, `/guides/:guideId`.
+Use /games and /games/:slug for the same released-game data as Prototype 2. The editorial catalogue, release details, News and Release Calendar retain their own release records. Open /release-games for original release filters, or /guides for original editorial guides. Shared guide links use /guides?catalog=shared. For the formal mobile A/B tasks use the same four tasks and one study origin so both rounds are exported together. Browser storage is origin-specific, so collections, comparison selections and study records are independent across the two site ports.
 
-`/discover`, `/platforms` and `/deals` redirect to `/games`; `/reviews` goes home.
+## Build
 
-## Notes
-
-This folder is a self-contained fork of NexusPlay Prototype 1. The shared original project remains under `F:\Codex\Workspaces
-exusplay\.worktrees\implementation`.
-
-P1 catalogue: 37 records (29 released, 8 upcoming). Only three games have sourced Steam review snapshots; prices are official store links rather than price history.
+Run npm run build from the prototype-1 directory. Keep both sibling folders in any build checkout. For Vercel with prototype-1 as the Root Directory, enable access to sources outside that directory. The frontend build installs both locked sets. Use the same independent Socket.IO endpoint for both frontends, adding both frontend origins to PAIRING_ORIGINS and setting VITE_PAIRING_URL in each build. The current builds have been checked locally. See [Vercel Preview acceptance](../prototype-2/VERCEL-PREVIEW.md) for deployment and device verification.

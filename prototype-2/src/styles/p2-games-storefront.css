@@ -1,0 +1,154 @@
+[data-design="2"]:has(.p2-games-page, .p2-recommendations, .p2-guides-page, .p2-showroom, .p2-study, .p2-library-page, .p2-compare-page, .p2-detail-page) {
+  color-scheme: dark;
+  --background: #101010;
+  --surface: #202020;
+  --surface-raised: #2b2b2b;
+  --text: #f5f5f5;
+  --muted: #b8b8b8;
+  --border: #383838;
+  --accent: #c2f0e0;
+  --accent-background: #c2f0e0;
+  --accent-contrast: #101b19;
+  --focus: #aee5d4;
+  --nav-background: #141414;
+  --nav-text: #eee;
+  --nav-muted: #a5a5a5;
+  --nav-border: #282828;
+}
+[data-design="2"]:has(.p2-games-page, .p2-recommendations, .p2-guides-page, .p2-showroom, .p2-study, .p2-library-page, .p2-compare-page, .p2-detail-page) :is(.app-header, .sidebar, .compact-navigation) {
+  --surface: #222;
+  --surface-raised: #303030;
+  --border: #383838;
+  --accent: #eee;
+  --focus: #fff;
+}
+[data-design="2"]:has(.p2-games-page, .p2-recommendations, .p2-guides-page, .p2-showroom, .p2-study, .p2-library-page, .p2-compare-page, .p2-detail-page) .brand-mark { color: #141414; background: #eee; }
+[data-design="2"]:has(.p2-games-page, .p2-recommendations, .p2-guides-page, .p2-showroom, .p2-study, .p2-library-page, .p2-compare-page, .p2-detail-page) .navigation a[aria-current="page"],
+[data-design="2"]:has(.p2-games-page, .p2-recommendations, .p2-guides-page, .p2-showroom, .p2-study, .p2-library-page, .p2-compare-page, .p2-detail-page) .navigation a:hover { background: #292929; }
+[data-design="2"] .p2-games-page { max-width: 1240px; margin-inline: auto; }
+[data-design="2"] .p2-games-page .page-header { margin-bottom: 16px; }
+[data-design="2"] .p2-games-tools {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: clamp(12px, 2vw, 22px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #191919;
+}
+[data-design="2"] .p2-games-page :is(.p2-search label, .p2-filters label) { color: var(--muted); }
+[data-design="2"] .p2-games-page .p2-search { max-width: none; margin: 0; }
+[data-design="2"] .p2-games-page .p2-search > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+[data-design="2"] .p2-games-page :is(.p2-search input, .p2-filters select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  color: var(--text);
+  border-color: var(--border);
+  background: #252525;
+}
+[data-design="2"] .p2-games-page .p2-search input::placeholder { color: #aaa; }
+[data-design="2"] .p2-games-page .p2-filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+}
+[data-design="2"] .p2-games-page .p2-filters label { min-width: 0; }
+[data-design="2"] .p2-games-page .p2-filter-note { margin: 0; color: var(--muted); }
+[data-design="2"] .p2-games-page .p2-filter-warning { background: #33271c; color: #f4d6a1; }
+[data-design="2"] .p2-games-page .p2-active-filters { margin: 0; }
+[data-design="2"] .p2-games-page .p2-active-filters button {
+  background: #282f2b;
+  border-color: #44584f;
+  color: #dcf3e9;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+[data-design="2"] .p2-games-page .p2-results-heading { align-items: end; gap: 12px; }
+[data-design="2"] .p2-games-page .p2-results-heading h2 { margin-bottom: 4px; }
+[data-design="2"] .p2-games-page .p2-results-heading p { margin: 0; color: var(--muted); }
+.p2-catalog-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.p2-catalog-actions .p2-wishlist-toggle { min-width: 7.8em; padding-inline: 10px; font-size: .8rem; }
+.p2-games-view { display: flex; flex-wrap: wrap; gap: 6px; }
+[data-design="2"] .p2-games-page :is(.p2-games-view button, .p2-reset) {
+  min-height: 44px;
+  padding: 7px 12px;
+  border-color: var(--border);
+  background: #242424;
+  color: var(--text);
+}
+[data-design="2"] .p2-games-page .p2-games-view button[aria-pressed="true"] {
+  background: #263931;
+  border-color: #6c9a88;
+  color: #d6f9ea;
+}
+[data-design="2"] .p2-games-page .p2-game-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+[data-design="2"] .p2-games-page .p2-game-grid[data-view="list"] { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+[data-design="2"] .p2-games-page .p2-game-card {
+  min-width: 0;
+  background: #1b1b1b;
+  color: var(--text);
+  border-color: var(--border);
+  border-radius: 10px;
+  transition: border-color .18s ease, background-color .18s ease;
+}
+[data-design="2"] .p2-games-page .p2-game-card:is(:hover, :focus-within) { border-color: #7eac9a; background: #222; }
+[data-design="2"] .p2-games-page .p2-card-cover { background: #141414; }
+[data-design="2"] .p2-games-page .p2-card-cover img { aspect-ratio: 460 / 215; }
+[data-design="2"] .p2-games-page .p2-card-body { min-width: 0; gap: 6px; padding: 12px; }
+[data-design="2"] .p2-games-page .p2-card-body h3 { margin: 0; color: var(--text); line-height: 1.25; overflow-wrap: anywhere; }
+[data-design="2"] .p2-games-page .p2-card-body h3 a { color: inherit; }
+[data-design="2"] .p2-games-page :is(.p2-card-blurb, .p2-card-platforms, .p2-card-mode, .p2-card-kicker, .p2-card-kicker span, .p2-card-rating span, .p2-library-price span) { color: var(--muted); }
+[data-design="2"] .p2-games-page .p2-card-rating strong { color: #b7ead6; }
+[data-design="2"] .p2-games-page .p2-card-rating { min-width: 0; border-color: #343434; }
+[data-design="2"] .p2-games-page .p2-library-price {
+  display: grid;
+  gap: 3px;
+  padding-top: 8px;
+  border-top: 1px solid #343434;
+  font-size: .77rem;
+}
+.p2-library-price strong { font-size: .98rem; color: #fff; }
+[data-design="2"] .p2-games-page [data-view="list"] .p2-game-card {
+  display: grid;
+  grid-template-columns: minmax(120px, 23%) minmax(0, 1fr);
+  align-items: stretch;
+}
+[data-design="2"] .p2-games-page [data-view="list"] :is(.p2-card-blurb, .p2-card-kicker span) { display: none; }
+[data-design="2"] .p2-games-page [data-view="list"] .p2-card-cover { display: flex; align-items: center; }
+[data-design="2"] .p2-games-page [data-view="list"] .p2-card-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(115px, 34%); align-content: center; column-gap: 14px; }
+[data-design="2"] .p2-games-page [data-view="list"] .p2-card-body > :not(.p2-library-price) { grid-column: 1; }
+[data-design="2"] .p2-games-page [data-view="list"] .p2-library-price {
+  grid-column: 2;
+  grid-row: 1 / span 6;
+  align-content: center;
+  padding: 0 0 0 14px;
+  border-top: 0;
+  border-left: 1px solid #343434;
+}
+@media (min-width: 1650px) { [data-design="2"] .p2-games-page .p2-game-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 900px) {
+  [data-design="2"] .p2-games-page .p2-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-design="2"] .p2-games-page .p2-game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  [data-design="2"] .p2-games-page .p2-game-grid { gap: 9px; }
+  [data-design="2"] .p2-games-page .p2-card-body { padding: 9px; }
+  [data-design="2"] .p2-games-page [data-view="grid"] :is(.p2-card-blurb, .p2-card-mode, .p2-card-kicker span) { display: none; }
+  [data-design="2"] .p2-games-page [data-view="list"] .p2-game-card { grid-template-columns: minmax(98px, 32%) minmax(0, 1fr); }
+  [data-design="2"] .p2-games-page [data-view="list"] .p2-card-body { display: grid; grid-template-columns: minmax(0, 1fr); }
+  [data-design="2"] .p2-games-page [data-view="list"] .p2-library-price { grid-column: 1; grid-row: auto; padding: 6px 0 0; border: 0; border-top: 1px solid #343434; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-design="2"] .p2-games-page .p2-game-card { transition: none; }
+  [data-design="2"] .p2-games-page .p2-card-cover:hover img { transform: none; }
+}
+
+[data-design="2"] .p2-games-page .p2-search button {
+  background: var(--accent-background); color: var(--accent-contrast); border-color: transparent; min-width: 6rem;
+}
+[data-design="2"] .p2-games-page .p2-search button:hover { filter: brightness(1.1); }
+[data-design="2"] .p2-games-page :is(.p2-card-rating strong, .p2-library-price strong) { font-variant-numeric: tabular-nums; }

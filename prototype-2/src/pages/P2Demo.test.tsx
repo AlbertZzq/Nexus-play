@@ -34,6 +34,7 @@ it('starts an optional guided tour, uses real pages, and exits in place', async 
 it('offers a mobile demo entry and keeps its guide when browsing the selected design', async () => {
   const user = userEvent.setup()
   renderApp(['/mobile/b'])
+  await user.click(await screen.findByRole('button', { name: 'Site menu' }))
   await user.click(await screen.findByRole('link', { name: 'Classroom Demo' }))
   await user.click(screen.getByRole('link', { name: 'Start mobile Design B demo' }))
   const tour = await screen.findByRole('navigation', { name: 'Classroom demo steps' })

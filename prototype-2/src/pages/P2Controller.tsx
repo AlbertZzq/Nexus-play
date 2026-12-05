@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type PointerEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { DemoGuide } from '../components/navigation/DemoGuide'
 import { emitStudyAction } from '../utils/p2Study'
@@ -6,9 +6,26 @@ import { p2ById } from '../data/p2Catalog'
 import type { CameraCommand, CameraView } from '../components/showroom/cameraCommand'
 import { pairingConfigMessage, pairingOrigin, pairingSocket } from '../components/showroom/pairingSocket'
 import '../components/showroom/pairing.css'
+import { HandsetController, type ControllerStatus } from './HandsetController'
+
+const narrowQuery = '(max-width: 767px)'
+const narrowScreen = () => window.matchMedia?.(narrowQuery).matches ?? false
+function watchWidth(update: () => void) {
+  const query = window.matchMedia?.(narrowQuery)
+  query?.addEventListener('change', update)
+  return () => query?.removeEventListener('change', update)
+}
+function watchNetwork(update: () => void) {
+  window.addEventListener('online', update)
+  window.addEventListener('offline', update)
+  return () => {
+    window.removeEventListener('online', update)
+    window.removeEventListener('offline', update)
+  }
+}
+const isOffline = () => !navigator.onLine
 
 type Pairing = { code: string; token?: string }
-type Status = 'idle' | 'pairing' | 'paired' | 'reconnecting' | 'unavailable' | 'unpairing'
 type SavedPairing = { code: string; token: string }
 type JoinResult = { token?: string; online?: boolean; gameId?: string; view?: CameraView | null; error?: string }
 function readMobilePairing(mobilePairingKey: string): SavedPairing | null {
@@ -47,6 +64,8 @@ const rotateKeys: Record<string, [number, number]> = {
 export default function P2Controller({ embedded = false, study = false }: { embedded?: boolean; study?: boolean }) {
   const [params] = useSearchParams()
   const origin = pairingOrigin()
+  const narrow = useSyncExternalStore(watchWidth, narrowScreen)
+  const offline = useSyncExternalStore(watchNetwork, isOffline)
   const mobilePairingKey = study ? 'nexusplay-mobile-pairing:study-controller' : 'nexusplay-mobile-pairing'
   const Container = embedded ? 'section' : 'main'
   const drag = useRef<{ pointer: number; x: number; y: number; dx: number; dy: number; last: number } | null>(null)
@@ -59,7 +78,7 @@ export default function P2Controller({ embedded = false, study = false }: { embe
     const prefilled = params.get('code')?.toUpperCase() ?? ''
     return /^[A-F0-9]{6}$/.test(prefilled) ? prefilled : resume?.code ?? ''
   })
-  const [status, setStatus] = useState<Status>('idle')
+  const [status, setStatus] = useState<ControllerStatus>('idle')
   const [message, setMessage] = useState('Enter the code shown on the desktop Showroom.')
 
   useEffect(() => () => {
@@ -82,14 +101,14 @@ export default function P2Controller({ embedded = false, study = false }: { embe
     const socket = pairingSocket(origin)
     connection.current = socket
 
-    function clear(text: string) {
+    function clear(text: string, nextStatus: ControllerStatus) {
       if (pairing.current !== request) return
       pairing.current = null
       connection.current = null
       socket.disconnect()
       if (embedded) saveMobilePairing(mobilePairingKey, null)
       setResume(null)
-      setStatus('idle')
+      setStatus(nextStatus)
       setMessage(text)
     }
     socket.on('connect', () => {
@@ -101,7 +120,7 @@ export default function P2Controller({ embedded = false, study = false }: { embe
           if (study && !request.token && /Check the pairing code|pairing code expired/.test(result?.error ?? '')) {
             emitStudyAction({ type: 'error', reason: 'pairing_rejected' })
           }
-          clear(result?.error || 'Pairing did not respond. Try again.')
+          clear(result?.error || 'Pairing did not respond. Try again.', result?.error ? 'rejected' : 'unavailable')
           return
         }
         request.token = result.token
@@ -119,7 +138,11 @@ export default function P2Controller({ embedded = false, study = false }: { embe
     })
     socket.on('connect_error', () => {
       if (pairing.current !== request) return
-      setStatus(request.token ? 'reconnecting' : 'unavailable')
+      if (!request.token) {
+        clear('Pairing service unavailable. Check your network and make sure the desktop service is running.', 'unavailable')
+        return
+      }
+      setStatus('reconnecting')
       setMessage('Pairing service unavailable. Check Wi-Fi and confirm the desktop service is running. Retrying…')
     })
     socket.on('pair:host', online => {
@@ -133,7 +156,7 @@ export default function P2Controller({ embedded = false, study = false }: { embe
     socket.on('pair:view', (next: CameraView | null) => {
       if (pairing.current === request) setView(next)
     })
-    socket.on('pair:ended', () => clear('The desktop ended this pairing. Enter its new code to connect.'))
+    socket.on('pair:ended', () => clear('The desktop ended this pairing. Enter its new code to connect.', 'disconnected'))
     socket.connect()
   }
 
@@ -147,7 +170,7 @@ export default function P2Controller({ embedded = false, study = false }: { embe
     setStatus('unpairing')
     setMessage('Disconnecting…')
     releasePairing(socket, confirmed => {
-      setStatus('idle')
+      setStatus(hadPairing ? 'disconnected' : 'idle')
       setMessage(hadPairing && !confirmed
         ? 'Disconnected here. Use Disconnect phone on the desktop if it is still waiting to reconnect.'
         : hadPairing ? 'Unpaired. Enter a Showroom code to connect again.' : 'Enter the code shown on the desktop Showroom.')
@@ -188,11 +211,37 @@ export default function P2Controller({ embedded = false, study = false }: { embe
 
   const ready = status === 'paired'
   const canControlView = ready && view !== null
+  const pad = <button type="button" className={embedded || narrow ? "hc-pad" : "showroom-gesture-pad"} disabled={!canControlView}
+        aria-label="Rotate view. Drag or use the arrow keys."
+        onPointerDown={event => {
+          if (!event.isPrimary || event.button !== 0) return
+          event.currentTarget.setPointerCapture(event.pointerId)
+          drag.current = { pointer: event.pointerId, x: event.clientX, y: event.clientY, dx: 0, dy: 0, last: event.timeStamp }
+        }}
+        onPointerMove={movePad}
+        onPointerUp={event => { movePad(event); drag.current = null }}
+        onPointerCancel={() => { drag.current = null }}
+        onLostPointerCapture={() => { drag.current = null }}
+        onKeyDown={event => {
+          const movement = rotateKeys[event.key]
+          if (!movement) return
+          event.preventDefault()
+          send('phone:camera', { type: 'rotate', x: movement[0], y: movement[1] })
+        }}>
+        <span aria-hidden="true">↔</span>
+        Drag to rotate
+      </button>
+  const formVisible = ['idle', 'disconnected', 'rejected', 'unavailable'].includes(status)
+  const statusMessage = status === 'idle' && resume?.code === code ? 'Saved pairing found. Resume to check the connection.' : message
+  if (embedded || narrow) return <HandsetController embedded={embedded} status={status} message={statusMessage}
+    blocked={origin === null} offline={offline} code={code} setCode={setCode} resume={resume?.code === code}
+    connect={connect} leave={leave} game={p2ById.get(gameId)} view={view} pad={pad}
+    step={step => send('phone:step', step)} camera={command => send('phone:camera', command)} />
   return <Container className={embedded ? 'showroom-controller showroom-controller-embedded' : 'showroom-controller'} data-connection={status}>
     {!embedded && <><DemoGuide /><Link to="/showroom">← Desktop Showroom</Link></>}
     <h1>Showroom Controller</h1>
-    <p role="status">{origin === null ? pairingConfigMessage : status === 'idle' && resume?.code === code ? 'Saved pairing found. Resume to check the connection.' : message}</p>
-    {status === 'idle' ? <>
+    <p role="status">{origin === null ? pairingConfigMessage : statusMessage}</p>
+    {formVisible ? <>
       <ol className="showroom-controller-instructions">
         <li>Keep the Showroom open on the computer.</li>
         <li>On a local demo, connect both devices to the same Wi-Fi.</li>
@@ -221,26 +270,7 @@ export default function P2Controller({ embedded = false, study = false }: { embe
           <div><dt>Zoom</dt><dd>{view.zoom}%</dd></div>
         </dl> : <small>{ready ? 'Waiting for the desktop 3D view. Game switching is available.' : 'Camera data will appear after pairing.'}</small>}
       </div>
-      <button type="button" className="showroom-gesture-pad" disabled={!canControlView}
-        aria-label="Rotate view. Drag or use the arrow keys."
-        onPointerDown={event => {
-          if (!event.isPrimary || event.button !== 0) return
-          event.currentTarget.setPointerCapture(event.pointerId)
-          drag.current = { pointer: event.pointerId, x: event.clientX, y: event.clientY, dx: 0, dy: 0, last: event.timeStamp }
-        }}
-        onPointerMove={movePad}
-        onPointerUp={event => { movePad(event); drag.current = null }}
-        onPointerCancel={() => { drag.current = null }}
-        onLostPointerCapture={() => { drag.current = null }}
-        onKeyDown={event => {
-          const movement = rotateKeys[event.key]
-          if (!movement) return
-          event.preventDefault()
-          send('phone:camera', { type: 'rotate', x: movement[0], y: movement[1] })
-        }}>
-        <span aria-hidden="true">↔</span>
-        Drag to rotate
-      </button>
+      {pad}
       <div className="showroom-controller-camera" role="group" aria-label="View controls">
         <button type="button" disabled={!canControlView} onClick={() => send('phone:camera', { type: 'zoom', direction: -1 })}>Zoom out</button>
         <button type="button" disabled={!canControlView} onClick={() => send('phone:camera', { type: 'zoom', direction: 1 })}>Zoom in</button>
@@ -248,7 +278,7 @@ export default function P2Controller({ embedded = false, study = false }: { embe
       </div>
       {!ready && status !== 'unpairing' && <small>Leave the desktop Showroom open while reconnecting. If the code has changed, unpair and enter the new one.</small>}
       <button type="button" className="showroom-unpair" onClick={leave} disabled={status === 'unpairing'}>
-        {status === 'unpairing' ? 'Disconnecting…' : status === 'pairing' || status === 'unavailable' ? 'Cancel connection' : 'Unpair'}
+        {status === 'unpairing' ? 'Disconnecting…' : status === 'pairing' ? 'Cancel connection' : 'Unpair'}
       </button>
     </>}
   </Container>

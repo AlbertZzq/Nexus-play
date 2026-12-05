@@ -3,6 +3,8 @@ import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   plugins: [react()],
+  build: { assetsDir: '_app' },
+  server: { proxy: { '/socket.io': { target: 'http://127.0.0.1:3102', ws: true } } },
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],

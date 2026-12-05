@@ -1,9 +1,10 @@
 import { p1Anticipated } from './p1Anticipated'
+import { releaseWindow } from '../utils/p1Releases'
 import type { Game } from './types'
 export function selectedGameDate(game: Game): string | null { return game.releaseDate }
 export function releaseStatus(game: Game, now = new Date()): 'Released' | 'Upcoming' | 'Date TBA' {
   const date = selectedGameDate(game)
-  return date === null ? 'Date TBA' : date <= now.toISOString().slice(0, 10) ? 'Released' : 'Upcoming'
+  return date === null ? 'Date TBA' : date <= releaseWindow(now).today ? 'Released' : 'Upcoming'
 }
 export function storeLinks(game: Game): { label: string; url: string }[] {
   const query = encodeURIComponent(game.title)

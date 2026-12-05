@@ -11,18 +11,23 @@
 .app-shell[data-design="1"] .menu-button { display: none; margin-left: 0; font-size: .75rem; }
 .app-shell[data-design="1"] .brand-mark { background: #65cfdf; border-radius: 3px; }
 .app-shell[data-design="1"]:has(.release-home) { background: #0d1016; --background: #0d1016; --surface: #171b22; --surface-raised: #222831; --border: #ffffff17; --muted: #9ea6b2; --accent: #78d9e9; }
-.app-shell[data-design="1"]:has(.release-home) .content-region { padding: 0 24px 28px; }
+.app-shell[data-design="1"]:has(.release-home) .content-region { --release-gutter: 24px; container-type: inline-size; padding: 0 var(--release-gutter) 28px; }
 .app-shell[data-design="1"]:has(.release-home) main, .app-shell[data-design="1"]:has(.release-home) .prototype-note { max-width: 1280px; }
-[data-design="1"] .release-home { display: grid; gap: 46px; min-width: 0; }
+[data-design="1"] .release-home { display: grid; gap: 34px; min-width: 0; }
 [data-design="1"] .release-home section { min-width: 0; }
 [data-design="1"] .release-home .eyebrow { color: #a7adb8; font-size: .64rem; letter-spacing: .13em; }
 [data-design="1"] .release-home img { width: 100%; height: 100%; object-fit: cover; }
-[data-design="1"] .release-banner { position: relative; min-height: 510px; display: flex; align-items: center; isolation: isolate; }
-[data-design="1"] .release-banner > img { position: absolute; z-index: -2; inset: 0 auto 0 50%; width: 100vw; max-width: none; transform: translateX(-50%); object-position: 60% 46%; mask-image: linear-gradient(#000 65%, transparent); }
-[data-design="1"] .release-banner::after { content: ''; position: absolute; z-index: -1; inset: 0 auto 0 50%; width: 100vw; transform: translateX(-50%); background: linear-gradient(90deg, #0d1016e8, #0d101660 48%, #0d101610 75%), linear-gradient(0deg, #0d1016, transparent 45%); }
-[data-design="1"] .release-banner-copy { padding: 60px 0 40px; max-width: 500px; }
-[data-design="1"] .release-banner h1 { font-size: clamp(3.2rem, 5.6vw, 5.2rem); line-height: .98; letter-spacing: -.06em; margin: 20px 0; max-width: 9ch; text-wrap: balance; }
-[data-design="1"] .release-banner-tagline { font-size: 1.15rem; color: #d3d6dd; margin: 0 0 28px; }
+[data-design="1"] .release-banner { position: relative; min-height: 330px; isolation: isolate; }
+[data-design="1"] .release-banner-link { position: relative; isolation: isolate; display: block; width: calc(100cqw + 2 * var(--release-gutter)); margin-left: calc(50% - 50cqw - var(--release-gutter)); min-height: inherit; color: inherit; text-decoration: none; cursor: pointer; }
+[data-design="1"] .release-banner-link > img { position: absolute; z-index: -2; inset: 0 0 0 auto; width: min(65%, 1100px); object-position: 50% 24%; mask-image: linear-gradient(90deg, transparent, #000 14%); }
+[data-design="1"] .release-banner-link::after { content: ''; pointer-events: none; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, #0d1016 0%, #0d1016f5 33%, #0d1016b0 46%, #0d101610 64%, transparent 78%), linear-gradient(0deg, #0d1016, transparent 16%); }
+[data-design="1"] .release-banner-content { width: calc(100% - 2 * var(--release-gutter)); max-width: 1280px; margin-inline: auto; }
+[data-design="1"] .release-banner-link:focus-visible { outline: 3px solid #9fe8f3; outline-offset: -4px; }
+[data-design="1"] .release-banner-link:hover .button-link { background: #a1e9f3; }
+[data-design="1"] .release-banner-copy { padding: 28px 0; max-width: 610px; }
+[data-design="1"] .release-banner h1 { font-size: clamp(2.25rem, 3.7vw, 3.35rem); line-height: 1.06; letter-spacing: -.045em; margin: 12px 0 20px; max-width: 20ch; text-wrap: balance; }
+[data-design="1"] .release-banner .release-event strong { font-size: .95rem; }
+[data-design="1"] .release-banner .release-event > span { font-size: .85rem; color: #d3d6dd; }
 [data-design="1"] .release-home .button-link { background: #66d5e6; color: #07171b; border: 1px solid transparent; font-weight: 750; border-radius: 3px; padding: 11px 17px; font-size: .78rem; }
 [data-design="1"] .release-home .button-link:hover { background: #a1e9f3; }
 [data-design="1"] .release-banner .button-link { margin-top: 22px; }
@@ -121,12 +126,12 @@
 @media (max-width: 640px) {
  .app-shell[data-design="1"] .app-header { flex-wrap: wrap; padding: 14px 20px; }
  .app-shell[data-design="1"] .global-search { max-width: none; }
- .app-shell[data-design="1"]:has(.release-home) .content-region { padding-inline: 20px; }
+ .app-shell[data-design="1"]:has(.release-home) .content-region { --release-gutter: 20px; }
  [data-design="1"] .release-home { gap: 34px; }
- [data-design="1"] .release-banner { min-height: 480px; }
- [data-design="1"] .release-banner > img { object-position: 63% center; }
- [data-design="1"] .release-banner-copy { padding-block: 45px; }
- [data-design="1"] .release-banner h1 { font-size: 3.7rem; }
+ [data-design="1"] .release-banner { min-height: 360px; }
+ [data-design="1"] .release-banner-link > img { width: 100%; object-position: 63% center; }
+ [data-design="1"] .release-banner-copy { padding-block: 28px; max-width: 90%; }
+ [data-design="1"] .release-banner h1 { font-size: clamp(2.15rem, 8vw, 2.7rem); }
  [data-design="1"] .release-section-heading h2 { font-size: 1.2rem; }
  [data-design="1"] .release-section-heading > a { font-size: .65rem; }
  [data-design="1"] .release-hero-info { padding: 18px; }
@@ -142,7 +147,7 @@
  [data-design="1"] .release-gateways > a:not(:first-child) p { display: none; }
 }
 /* Featured carousel only: full-width neighboring artwork with a complete central card. */
-[data-design="1"] .release-featured-stage { position: relative; width: 100vw; margin-left: calc(50% - 50vw); overflow: clip; }
+[data-design="1"] .release-featured-stage { position: relative; width: calc(100cqw + 2 * var(--release-gutter)); margin-left: calc(50% - 50cqw - var(--release-gutter)); overflow: clip; padding-block: 4px; }
 [data-design="1"] .release-featured-center { position: relative; width: min(1200px, calc(100% - 112px)); margin-inline: auto; }
 [data-design="1"] .release-spotlight .release-hero { position: relative; grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); height: 450px; background: #191d24; box-shadow: 0 10px 30px #0005; }
 [data-design="1"] .release-side-preview { position: absolute; top: 0; width: min(840px, 62vw); height: 450px; opacity: .35; pointer-events: none; }
@@ -195,4 +200,56 @@
 }
 @media (prefers-reduced-motion: reduce) {
  [data-design="1"] .release-spotlight *, [data-design="1"] .release-spotlight *::before, [data-design="1"] .release-spotlight *::after { transition: none; animation: none; }
+}
+
+/* Desktop P1: one dusk waterfront through Home, with a quieter interior-page palette. */
+@media (min-width: 901px) {
+  .app-shell[data-design="1"] {
+    --background: #14182c;
+    background: radial-gradient(ellipse 86% 540px at 96% 0%, #523b43 0%, #2a2535 45%, transparent 82%), #14182c;
+  }
+  .app-shell[data-design="1"]:has(.release-home) {
+    --background: #14182c;
+    background: #14182c;
+  }
+  .app-shell[data-design="1"]:has(.release-home) .content-region {
+    background:
+      radial-gradient(ellipse 69% 1060px at 102% 280px, #a67460 0%, #734c49 26%, #4d3346 50%, transparent 84%),
+      radial-gradient(ellipse 57% 930px at -12% 420px, #473e51 0%, transparent 86%),
+      linear-gradient(180deg, #161820, #231f2d 24%, #1a1a2d 48%, #14182c 66%);
+  }
+  .app-shell[data-design="1"] .release-home {
+    position: relative;
+    isolation: isolate;
+  }
+  /* A single, unlettered crop of the distant shore. The center stays clear even at laptop widths. */
+  .app-shell[data-design="1"] .release-home::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    inset-block: -33% 0;
+    right: calc(50% - 50cqw - var(--release-gutter));
+    width: max(125px, calc(50cqw + var(--release-gutter) - 540px));
+    background: linear-gradient(180deg, #623c5133 26%, #362d4840 47%, #151a398c 64%, #111735c9 87%),
+      url('/assets/grand-theft-auto-vi-scene-4.jpg') 53% center / auto 100% no-repeat;
+    mask-image: linear-gradient(90deg, transparent, #0006 25%, #000 78%),
+      linear-gradient(180deg, transparent 19%, #000b 32%, #000 41%, #000d 63%, #0006 86%, transparent 100%);
+    mask-composite: intersect;
+  }
+  .app-shell[data-design="1"] .release-latest-news { --muted: #cac8d1; }
+  /* Let the artwork dissolve to the actual news background, including its warm right edge. */
+  .app-shell[data-design="1"] .release-banner-link > img {
+    mask-image: linear-gradient(90deg, transparent, #000 14%), linear-gradient(0deg, transparent, #000 21%);
+    mask-composite: intersect;
+  }
+  .app-shell[data-design="1"] .release-banner-link::after {
+    background: linear-gradient(90deg, #11151e 0%, #11151ef5 33%, #141621ae 46%, #14162110 64%, transparent 78%);
+    mask-image: linear-gradient(0deg, transparent, #000 21%);
+  }
+  /* Keep the carousel previews near its arrows and reveal the shoreline farther out. */
+  .app-shell[data-design="1"] .release-featured-stage {
+    --scenic-edge: max(0px, calc((100% - 1280px) / 2 - 28px));
+    mask-image: linear-gradient(90deg, transparent, #000 var(--scenic-edge), #000 calc(100% - var(--scenic-edge)), transparent);
+  }
 }

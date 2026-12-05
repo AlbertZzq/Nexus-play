@@ -26,7 +26,7 @@ export function P1Guides() {
 
   return <div className="editorial-page">
     <p className="eyebrow">Learn the route. Make it your own.</p>
-    <PageHeader title="Guides" description="Two practical guides grounded in official lessons and manuals, plus one upcoming-game preparation checklist." />
+    <PageHeader title="Guides" description="Plan your first Stardew Valley week, choose an Elden Ring class, practise Galactic Racer and Fatal Fury, or check your GTA VI platform before buying." />
     <div className="guide-filters">
       <label className="guide-game-filter">Game<select value={gameId} onChange={event => update({ game: event.target.value || null })}><option value="">All games</option>{p1Catalog.map(game => <option key={game.id} value={game.id}>{game.title}</option>)}</select></label>
       <div className="editorial-filters" role="group" aria-label="Guide types">
@@ -36,11 +36,11 @@ export function P1Guides() {
     <div className="guide-search-more-row"><a className="guide-search-more" href={googleSearch} target="_blank" rel="noopener noreferrer">Search more guides <span aria-hidden="true">↗</span></a></div>
     {count ? <div className="guide-sections" id="library">
       {released.length > 0 && <section className="editorial-results" aria-labelledby="released-guides-heading">
-        <div className="editorial-results-heading"><h2 id="released-guides-heading">Recently released guides</h2><p>{released.length} {released.length === 1 ? 'guide' : 'guides'}</p></div>
+        <div className="editorial-results-heading"><h2 id="released-guides-heading">Practical guides</h2><p>{released.length} {released.length === 1 ? 'guide' : 'guides'}</p></div>
         <div className="guide-grid">{released.map(guide => <GuideCard key={guide.id} guide={guide} catalog={p1Catalog} />)}</div>
       </section>}
       {prep.length > 0 && <section className="editorial-results" aria-labelledby="prep-guides-heading">
-        <div className="editorial-results-heading"><h2 id="prep-guides-heading">Upcoming game prep</h2><p>{prep.length} {prep.length === 1 ? 'guide' : 'guides'}</p></div>
+        <div className="editorial-results-heading"><h2 id="prep-guides-heading">Platform & purchase checklists</h2><p>{prep.length} {prep.length === 1 ? 'guide' : 'guides'}</p></div>
         <div className="guide-grid">{prep.map(guide => <GuideCard key={guide.id} guide={guide} catalog={p1Catalog} />)}</div>
       </section>}
     </div> : <EmptyState title="No guides found" description="Try another game or guide type to find a guide." onReset={reset} />}

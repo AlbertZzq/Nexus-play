@@ -1,0 +1,28 @@
+.p2-demo-guide {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin-bottom: 16px;
+  padding: 12px;
+  color: var(--text, #edf5ff);
+  background: var(--surface, #18243a);
+  border: 1px solid var(--border, #577396);
+  border-radius: 10px;
+}
+.p2-demo-head, .p2-demo-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.p2-demo-head button { margin-inline-start: auto; }
+.p2-demo-guide ol { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.p2-demo-guide li a, .p2-demo-guide button, .p2-demo-guide .p2-demo-actions a {
+  display: inline-flex; align-items: center; min-height: 36px; padding: 4px 8px; border-radius: 6px;
+}
+.p2-demo-guide a { color: var(--accent, #a5d8ff); }
+.p2-demo-guide a[aria-current="step"] { background: var(--surface-raised, #273956); font-weight: 700; }
+.p2-demo-guide button { color: inherit; border: 1px solid var(--border, #577396); background: transparent; cursor: pointer; }
+.p2-demo-guide p, .showroom-controller .p2-demo-guide p { margin: 0; min-height: auto; color: inherit; font-size: .9rem; }
+.p2-demo-start { max-width: 760px; }
+.p2-demo-start h2 { margin-top: 24px; }
+.p2-demo-start p { max-width: 65ch; }
+.np-mobile-demo-link { display: inline-flex; align-items: center; min-height: 44px; }
+@media (pointer: coarse) {
+  .p2-demo-guide li a, .p2-demo-guide button, .p2-demo-guide .p2-demo-actions a { min-height: 44px; }
+}

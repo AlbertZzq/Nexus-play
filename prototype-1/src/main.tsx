@@ -7,6 +7,8 @@ import './styles/base.css'
 import './styles/layout.css'
 import './styles/release-design.css'
 import './styles/ratings-design.css'
+import './styles/p1-project2.css'
+import './styles/p1-content.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode><BrowserRouter><App /></BrowserRouter></StrictMode>,

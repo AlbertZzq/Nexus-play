@@ -5,6 +5,7 @@ import { p1Navigation } from '../app/navigation'
 import { useDesign } from '../app/DesignProvider'
 import { DesignLink } from '../components/navigation/DesignLink'
 import { Navigation } from '../components/navigation/Navigation'
+import { DemoGuide } from '../components/navigation/DemoGuide'
 import { SidebarLayout } from './SidebarLayout'
 import { TopNavigationLayout } from './TopNavigationLayout'
 import '../styles/p1-polish.css'
@@ -103,7 +104,7 @@ export function AppShell() {
 
   return <div className="app-shell" data-design={design} ref={shell}>
     <a className="skip-link" href="#main-content">Skip to content</a>
-    <header className="app-header" ref={header}>
+    <header className={hideHeaderSearch ? 'app-header app-header-compact-only' : 'app-header'} ref={header}>
       <DesignLink to="/" className="brand header-brand" aria-label="NexusPlay home" onClick={onBrandClick}><span className="brand-mark" aria-hidden="true">N</span>NexusPlay</DesignLink>
       {design === '1' && <TopNavigationLayout />}
       {!hideHeaderSearch && <GameSearch />}
@@ -122,7 +123,7 @@ export function AppShell() {
       {isOpen && <Navigation label="Compact navigation" onNavigate={closeNavigation} items={design === '1' ? p1Navigation : undefined} />}
     </div>
     <div className="content-region">
-      <main id="main-content" tabIndex={-1} ref={main}><Outlet /></main>
+      <main id="main-content" tabIndex={-1} ref={main}><DemoGuide /><Outlet /></main>
       <footer className="prototype-note">{design === '1' ? 'Student prototype · Sources shown with each item' : 'Class prototype · External player ratings · Canada / CAD prices'}</footer>
     </div>
   </div>

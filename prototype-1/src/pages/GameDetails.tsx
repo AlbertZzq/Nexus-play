@@ -1,13 +1,16 @@
-import { useParams } from 'react-router-dom'
+import { releaseLinkLabel } from '../utils/p1ReleaseLinks'
+import { useLocation, useParams } from 'react-router-dom'
 import { LocalImage } from '../components/common/LocalImage'
 import { PageHeader } from '../components/common/PageHeader'
 import { GameGrid } from '../components/games/GameGrid'
+import { GameCard } from '../components/games/GameCard'
 import { RatingBadge } from '../components/games/RatingBadge'
 import { DesignLink } from '../components/navigation/DesignLink'
 import { useDesign } from '../app/DesignProvider'
 import { GamePrices } from '../components/games/GamePrices'
 import { priceQuotes } from '../data/prices'
 import { games } from '../data/games'
+import { introductionFor } from '../data/p1Introductions'
 import { p1Catalog } from '../data/p1Catalog'
 import { p1HeroArt } from '../data/p1HeroArt'
 import { P1Review } from './P1Review'
@@ -18,15 +21,28 @@ import { guides } from '../data/guides'
 import { reviews } from '../data/reviews'
 import { useWishlist } from '../hooks/useWishlist'
 import { formatDate } from '../utils/format'
+import type { Platform } from '../data/types'
+import { calendarDate, calendarEvents, calendarStatus } from '../utils/p1Calendar'
+import { safeP1ListReturn } from '../utils/p1ListReturn'
 import '../styles/pages.css'
+
+const gtaConnections = [
+  { id: 'cyberpunk-2077', reason: 'Urban exploration, mercenary work and a crime story connect Night City to GTA VI’s city life.' },
+  { id: 'marvels-spider-man', reason: 'Explore a modern city through fast traversal and street-level action, with a superhero focus.' },
+  { id: 'the-witcher-3-remastered', reason: 'Follow character-driven quests across an open world, with fantasy replacing modern crime.' },
+] as const
 
 export function GameDetails() {
   const { slug } = useParams()
+  const location = useLocation()
+  const { pathname } = location
   const { design } = useDesign()
   const game = (design === '1' ? p1Catalog : games).find(item => item.slug === slug)
   const { saved, toggle } = useWishlist(game?.id ?? '', design === '1' ? p1Catalog : games)
-  const backTo = design === '1' ? '/games' : '/discover'
-  const backLabel = design === '1' ? 'Back to Games' : 'Back to Discover'
+  const fallback = pathname.startsWith('/release-games/') ? '/release-games' : design === '1' ? '/games' : '/discover'
+  const context = location.state as { p1ReturnTo?: unknown; p1ScrollY?: number } | null
+  const backTo = design === '1' ? safeP1ListReturn(context?.p1ReturnTo, fallback) : fallback
+  const backLabel = design === '1' ? backTo.startsWith('/release-games') ? 'Back to release catalogue' : 'Back to Games' : 'Back to Discover'
 
   if (!game) return <div className="game-details-page">
     <PageHeader title="Game not found" description="This game is not in the prototype library. Explore Discover to find your next game." />
@@ -47,10 +63,18 @@ export function GameDetails() {
     .slice(0, 3)
     .map(candidate => candidate.game)
 
-  const displayedDate = design === '1' ? selectedGameDate(game) : game.releaseDate
+  const connectedGames = design === '1' && game.id === 'grand-theft-auto-vi' ? gtaConnections.flatMap(connection => {
+    const related = p1Catalog.find(candidate => candidate.id === connection.id)
+    return related ? [{ game: related, reason: connection.reason }] : []
+  }) : []
+
+  const platformValue = new URLSearchParams(location.search).get('platform')
+  const selectedPlatform: Platform | '' = design === '1' ? game.platforms.find(platform => platform === platformValue) ?? '' : ''
+  const platformEvents = selectedPlatform ? calendarEvents(game, selectedPlatform) : []
+  const displayedDate = design === '1' ? selectedPlatform ? calendarDate(game, selectedPlatform) : selectedGameDate(game) : game.releaseDate
 
   return <div className="game-details-page">
-    <DesignLink className="details-back" to={backTo}>{backLabel}</DesignLink>
+    <DesignLink className="details-back" to={backTo} state={{ restoreP1ScrollY: context?.p1ScrollY }}>{backLabel}</DesignLink>
     <section className="game-overview" aria-label="Game overview">
       <figure className="details-cover">
         <LocalImage media={heroArt ? { src: heroArt, alt: `${game.title} — official key art`, kind: 'official' } : game.cover} />
@@ -58,12 +82,17 @@ export function GameDetails() {
       </figure>
       <div className="game-overview-content">
         <p className="eyebrow">Explore the game</p>
-        <PageHeader title={game.title} description={game.description} />
+        <PageHeader title={game.title} description={design === '1' ? undefined : game.description} />
+        {design === '1' && <div className="p1-game-introduction">
+          {introductionFor(game.id).overview.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+          <a href={introductionFor(game.id).source.url} target="_blank" rel="noopener noreferrer">{introductionFor(game.id).source.label} ↗</a>
+          {game.id === 'grand-theft-auto-vi' && <a href="https://www.rockstargames.com/VI/only-in-leonida" target="_blank" rel="noopener noreferrer">Rockstar: people and places ↗</a>}
+        </div>}
         <dl className="game-facts">
           <div><dt>Genres</dt><dd>{game.genres.join(' · ')}</dd></div>
-          <div><dt>Platforms</dt><dd>{game.platforms.join(' · ')}</dd></div>
-          <div><dt>Release date</dt><dd>{displayedDate ? <time dateTime={displayedDate}>{formatDate(displayedDate)}</time> : 'Release date TBA'}</dd></div>
-          {design === '1' && <div><dt>Release status</dt><dd>{releaseStatus(game)}</dd></div>}
+          <div><dt>Platforms</dt><dd>{selectedPlatform || game.platforms.join(' · ')}</dd></div>
+          <div><dt>{selectedPlatform ? 'Platform release dates' : 'Release date'}</dt><dd>{selectedPlatform ? platformEvents.length ? platformEvents.map((event, index) => <span className="p1-platform-launch" key={index}><strong>{event.platformLabel}</strong>{event.date ? <time dateTime={event.date}>{formatDate(event.date)}</time> : 'Date TBA'} · {calendarStatus(event.date)}</span>) : 'Platform date not recorded' : displayedDate ? <time dateTime={displayedDate}>{formatDate(displayedDate)}</time> : 'Release date TBA'}</dd></div>
+          {design === '1' && <div><dt>Release status</dt><dd>{selectedPlatform ? calendarStatus(displayedDate) : releaseStatus(game)}</dd></div>}
         </dl>
         <div className="details-ratings">{sourced ? <section aria-label="Sourced player reviews"><P1Review game={game} /></section> : <>
           <RatingBadge score={game.playerRating} />
@@ -77,16 +106,16 @@ export function GameDetails() {
     </section>
     {design === '1' && <section className="details-section" aria-labelledby="official-links-heading">
       <h2 id="official-links-heading">Official stores and release calendar</h2>
-      <div className="details-content-list">{storeLinks(game).map(link => <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>)}<DesignLink to="/calendar">View release calendar</DesignLink></div>
+      <div className="details-content-list">{storeLinks(game).map(link => <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>)}<DesignLink to={'/calendar' + (selectedPlatform ? '?' + new URLSearchParams({ platform: selectedPlatform }) : '')}>View release calendar</DesignLink>{selectedPlatform && <DesignLink to={pathname}>Show all platform releases</DesignLink>}</div>
     </section>}
     {game.releaseInfo && <section className="details-section" aria-labelledby="verified-release-heading">
       <h2 id="verified-release-heading">Verified release information</h2>
       <p className="details-meta">Dates below retain each publisher or regional storefront's calendar date. {sourced ? 'Each entry includes its source and checked date.' : 'Sources checked on October 21, 2026.'}</p>
-      <dl className="game-facts">{game.releaseInfo.events.map((event, index) => <div key={index}>
+      <dl className="game-facts">{game.releaseInfo.events.filter(event => !selectedPlatform || event.platforms.includes(selectedPlatform)).map((event, index) => <div key={index}>
         <dt>{event.platformLabel}</dt>
         <dd>{event.date ? <time dateTime={event.date}>{formatDate(event.date)}</time> : 'Release date TBA'} · {event.kind} · <a href={event.sourceUrl} target="_blank" rel="noopener noreferrer">Official release source</a> · Checked {event.checkedOn}</dd>
       </div>)}</dl>
-      <a href={game.releaseInfo.trailerUrl} target="_blank" rel="noopener noreferrer">{sourced ? 'View trailer on official site' : 'Watch official trailer'}</a>
+      <a href={game.releaseInfo.trailerUrl} target="_blank" rel="noopener noreferrer">{sourced ? releaseLinkLabel(game.releaseInfo.trailerUrl) + ' ↗' : 'Watch official trailer'}</a>
     </section>}
     <section className="details-section" aria-labelledby="game-media-heading">
       <h2 id="game-media-heading">Game media</h2>
@@ -96,7 +125,7 @@ export function GameDetails() {
       </figure>)}</div>
     </section>
     <div className="details-related-layout">
-      <section className="details-section" aria-labelledby="related-guides-heading">
+      {relatedGuides.length > 0 && <section className="details-section" aria-labelledby="related-guides-heading">
         <h2 id="related-guides-heading">Related guides</h2>
         {relatedGuides.length ? <div className="details-content-list">{relatedGuides.map(guide => design === '1' ? <article className="details-review" key={guide.id}>
           <h3><DesignLink to={`/guides/${guide.id}`}>{guide.title}</DesignLink></h3>
@@ -110,7 +139,7 @@ export function GameDetails() {
             {guide.body.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
           </div>
         </details>)}</div> : <p className="details-empty">No related guides in this prototype.</p>}
-      </section>
+      </section>}
       {design === '2' && <section className="details-section" aria-labelledby="player-reviews-heading">
         <h2 id="player-reviews-heading">Player reviews</h2>
         {relatedReviews.length ? <div className="details-content-list">{relatedReviews.map(review => <article className="details-review" key={review.id}>
@@ -126,8 +155,8 @@ export function GameDetails() {
     {design === '2' && <GamePrices quotes={priceQuotes.filter(quote => quote.gameId === game.id)} />}
     <section className="details-section" aria-labelledby="similar-games-heading">
       <h2 id="similar-games-heading">Similar games</h2>
-      <p className="details-meta">More to explore with shared genres or platforms.</p>
-      <GameGrid games={similar} p1={design === '1'} />
+      <p className="details-meta">{connectedGames.length ? 'Editorial picks connected by open-world exploration, city action or character-led stories.' : 'More to explore with shared genres or platforms.'}</p>
+      {connectedGames.length ? <div className="game-grid">{connectedGames.map(item => <GameCard key={item.game.id} game={item.game} p1 recommendationReason={item.reason} />)}</div> : <GameGrid games={similar} p1={design === '1'} />}
     </section>
   </div>
 }

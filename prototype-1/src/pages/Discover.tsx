@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useLocation, useNavigationType } from 'react-router-dom'
+import { readP1ListPosition } from '../utils/p1ListReturn'
 import { EmptyState } from '../components/common/EmptyState'
 import { PageHeader } from '../components/common/PageHeader'
 import { GameFilters } from '../components/games/GameFilters'
@@ -42,6 +44,16 @@ export function Discover({ mode = 'discover' }: { mode?: 'discover' | 'games' })
   const { params, update } = usePageQuery()
   const [resetVersion, setResetVersion] = useState(0)
   const p1 = design === '1'
+  const location = useLocation()
+  const navigationType = useNavigationType()
+  useEffect(() => {
+    if (!p1) return
+    const explicit = (location.state as { restoreP1ScrollY?: number } | null)?.restoreP1ScrollY
+    const y = explicit ?? (navigationType === 'POP' ? readP1ListPosition(location.pathname + location.search) : undefined)
+    if (typeof y !== 'number' || !Number.isFinite(y) || y < 0) return
+    const frame = requestAnimationFrame(() => window.scrollTo(0, y))
+    return () => cancelAnimationFrame(frame)
+  }, [p1, location.key, location.pathname, location.search, location.state, navigationType])
   const query = parseQuery(params, p1)
   if (p1) { query.rating = 0; query.sort = params.get('sort') === 'name' ? 'name' : 'release' }
   const allGames = params.get('view') === 'all'
@@ -70,9 +82,9 @@ export function Discover({ mode = 'discover' }: { mode?: 'discover' | 'games' })
   return <div className="discover-page">
     <p className="eyebrow">{isGames ? 'Browse the full catalog' : 'Your next adventure starts here'}</p>
     <PageHeader
-      title={isGames ? 'Games' : 'Discover Games'}
+      title={isGames ? p1 ? 'Release catalogue' : 'Games' : 'Discover Games'}
       description={isGames
-        ? p1 ? 'Browse recent and upcoming releases, or search the full library. Filter by platform, genre and release year.' : 'Search every game in the catalog and filter by platform, genre, rating and release year.'
+        ? p1 ? 'Find a launch, edition or platform release. Browse recent and upcoming dates, or search every release record.' : 'Search every game in the catalog and filter by platform, genre, rating and release year.'
         : 'Explore games by genre, platform and player rating. Find something worth your next play session.'}
     />
     {isGames && <div className="games-platform-bar">
@@ -80,7 +92,7 @@ export function Discover({ mode = 'discover' }: { mode?: 'discover' | 'games' })
         <button type="button" aria-pressed={query.platform === ''} onClick={() => change({ platform: '' })}>All platforms</button>
         {platformOptions.map(option => <button type="button" key={option} aria-pressed={query.platform === option} onClick={() => change({ platform: option })}>{option}</button>)}
       </div>
-      <DesignLink to={`/calendar${query.platform ? `?platform=${query.platform}` : ''}`}>Release calendar <span aria-hidden="true">↗</span></DesignLink>
+      <DesignLink to={`/calendar${query.platform ? `?platform=${query.platform}` : ''}`}>Release calendar <span aria-hidden="true">→</span></DesignLink>
     </div>}
     {p1 && <div className="editorial-filters p1-library-view" role="group" aria-label="Library view"><button type="button" aria-pressed={!allGames} onClick={() => update({ view: null })}>Recent & upcoming</button><button type="button" aria-pressed={allGames} onClick={() => update({ view: 'all' })}>All games</button></div>}
     <div className="discover-layout">

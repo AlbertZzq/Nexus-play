@@ -1,0 +1,160 @@
+/* The featured selection can transition independently of the page canvas. */
+@property --p2-art-ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #778c91;
+}
+
+@media (min-width: 1024px) {
+  /* All desktop routes share the ink canvas. The upper glow scrolls away with
+     the page; the single edge contour stays in the margins of longer routes. */
+  .app-shell[data-design="2"] {
+    --background: #101923;
+    --surface: #1a2935;
+    --surface-raised: #233542;
+    --border: #354957;
+    --muted: #b9c8cf;
+    --nav-background: #0c151e;
+    --nav-border: #263743;
+    --nav-muted: #a3b7c2;
+    --atlas-opacity: .66;
+    isolation: isolate;
+    background-color: var(--background);
+    background-image: radial-gradient(ellipse at 96% 9%, #1d3e4a 0%, #172d39 23%, transparent 65%);
+    background-size: 100% clamp(670px, 97vh, 1250px);
+    background-repeat: no-repeat;
+  }
+  .app-shell[data-design="2"]::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 0 var(--sidebar-width);
+    z-index: -1;
+    pointer-events: none;
+    background: url('/assets/p2-atlas-contours.svg') right clamp(-195px, calc(38vw - 637px), -10px) center / clamp(525px, 43vw, 865px) auto no-repeat;
+    opacity: var(--atlas-opacity);
+  }
+  .app-shell[data-design="2"]:has(.p2-compare-empty):not(:has(.p2-compare-scroll)),
+  .app-shell[data-design="2"]:has(.p2-library-page):not(:has(.p2-library-page .p2-game-card)) {
+    --atlas-opacity: 1;
+  }
+  .app-shell[data-design="2"] .app-header,
+  .app-shell[data-design="2"] .sidebar {
+    --surface: #192934;
+    --surface-raised: #223541;
+    --border: #324653;
+    --focus: #a0dfdd;
+  }
+  .app-shell[data-design="2"] .sidebar {
+    background: var(--nav-background);
+    border-color: var(--nav-border);
+  }
+  .app-shell[data-design="2"] .app-header { background: transparent; border-bottom-color: transparent; }
+  .app-shell[data-design="2"] .sidebar .navigation a:hover { background: #172a35; }
+  .app-shell[data-design="2"] .sidebar .navigation a[aria-current="page"] {
+    color: #b6eceb;
+    background: #18303b;
+    box-shadow: inset 2px 0 #78bbbf;
+    text-decoration: none;
+  }
+  [data-design="2"]:has(.p2-home) .app-header {
+    padding-inline: max(var(--content-padding), calc((100% - var(--sidebar-width) - 1240px) / 2));
+  }
+
+  [data-design="2"] .p2-detail-hero[data-artwork] { position: relative; isolation: isolate; }
+  [data-design="2"] .p2-detail-hero[data-artwork]::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    inset: -16px -24px 0;
+    background: radial-gradient(ellipse 78% 50% at 48% 47%, color-mix(in srgb, var(--p2-art-ink) 23%, transparent), transparent 93%);
+    mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent);
+  }
+
+  /* Muted colors from the catalogue's existing cover and landscape artwork. */
+  [data-artwork="elden-ring"] { --p2-art-ink: #af975d; }
+  [data-artwork="terraria"] { --p2-art-ink: #577e55; }
+  [data-artwork="counter-strike-2"] { --p2-art-ink: #a97850; }
+  [data-artwork="helldivers-2"] { --p2-art-ink: #897290; }
+  [data-artwork="baldurs-gate-3"] { --p2-art-ink: #996f59; }
+  [data-artwork="cyberpunk-2077"] { --p2-art-ink: #a79a50; }
+  [data-artwork="hades"], [data-artwork="god-of-war"], [data-artwork="nba-2k25"] { --p2-art-ink: #986860; }
+  [data-artwork="hollow-knight"], [data-artwork="xcom-2"] { --p2-art-ink: #69788b; }
+  [data-artwork="stardew-valley"], [data-artwork="animal-crossing-new-horizons"], [data-artwork="the-sims-4"] { --p2-art-ink: #739364; }
+  [data-artwork="forza-horizon-5"], [data-artwork="f1-24"], [data-artwork="disco-elysium"] { --p2-art-ink: #a77f64; }
+  [data-artwork="halo-infinite"], [data-artwork="civilization-6"] { --p2-art-ink: #828568; }
+  [data-artwork="marvels-spider-man"], [data-artwork="resident-evil-4"], [data-artwork="ea-sports-fc-25"] { --p2-art-ink: #647e8d; }
+  [data-artwork="zelda-tears-of-the-kingdom"], [data-artwork="subnautica"], [data-artwork="hatsune-miku-project-diva-mega-mix"] { --p2-art-ink: #548e8c; }
+  [data-artwork="super-mario-odyssey"], [data-artwork="overcooked-2"], [data-artwork="slay-the-spire"] { --p2-art-ink: #ab7960; }
+  [data-artwork="portal-2"], [data-artwork="cities-skylines"] { --p2-art-ink: #929076; }
+  [data-artwork="celeste"], [data-artwork="dead-cells"] { --p2-art-ink: #8d758f; }
+  [data-artwork="street-fighter-6"], [data-artwork="tekken-8"], [data-artwork="it-takes-two"] { --p2-art-ink: #7184a4; }
+  [data-artwork="balatro"] { --p2-art-ink: #648976; }
+
+  [data-design="2"] .p2-home .p2-media-featured {
+    grid-template-columns: minmax(0, 2.1fr) minmax(235px, 1fr);
+    gap: 0;
+    padding: 0;
+    border-color: color-mix(in srgb, var(--p2-art-ink) 42%, var(--surface));
+    background: var(--surface);
+    animation: none;
+  }
+  [data-design="2"] .p2-home .p2-media-stage { align-self: stretch; border-radius: 13px 0 0 13px; }
+  [data-design="2"] .p2-home .p2-media-stage > img { object-fit: cover; }
+  [data-design="2"] .p2-home .p2-media-side { align-content: center; padding: clamp(14px, 1.6vw, 28px); }
+  [data-design="2"] .p2-home .p2-featured-games button[aria-pressed="true"] {
+    border-color: var(--p2-art-ink);
+    box-shadow: inset 0 -2px var(--p2-art-ink);
+  }
+
+  .app-shell[data-design="2"] .p2-showroom {
+    background: transparent;
+    --surface: #1a2935;
+    --surface-raised: #233542;
+  }
+  [data-design="2"] .p2-recommendation-preferences,
+  [data-design="2"] .p2-recommendations .p2-game-card,
+  [data-design="2"] .p2-home .p2-quick-filters,
+  [data-design="2"] :is(.p2-compare-toolbar, .p2-compare-empty, .p2-compare-scroll table) {
+    background-color: var(--surface);
+    border-color: var(--border);
+  }
+  [data-design="2"] .p2-recommendation-preferences :is(select, input),
+  [data-design="2"] .p2-compare-page :is(select, button),
+  [data-design="2"] .p2-compare-scroll tr > :first-child {
+    background-color: var(--surface-raised);
+    border-color: var(--border);
+  }
+  [data-design="2"] .p2-compare-scroll,
+  [data-design="2"] .p2-compare-scroll :is(td, th) { border-color: var(--border); }
+  [data-design="2"] .p2-compare-scroll .p2-compare-different td { background: #1a3037; }
+  [data-design="2"] .p2-compare-scroll .p2-compare-different > :first-child { background: #223c43; }
+  [data-design="2"] .p2-compare-empty,
+  [data-design="2"] .p2-library-page section:last-of-type > .p2-library-chart {
+    background: linear-gradient(95deg, var(--surface) 20%, rgb(26 41 53 / .86) 65%, rgb(26 41 53 / .38));
+  }
+
+  [data-design="2"] .p2-games-page .p2-games-tools { background: var(--surface); }
+  [data-design="2"] .p2-games-page :is(.p2-search input, .p2-filters select) { background: #14212b; }
+  [data-design="2"] .p2-games-page .p2-game-card { background: #1d2d39; }
+  [data-design="2"] .p2-games-page .p2-game-card:is(:hover, :focus-within) { background: #233743; }
+  [data-design="2"] .p2-games-page .p2-search button { background: var(--accent-background); color: var(--accent-contrast); }
+
+  [data-design="2"] .p2-detail-page :is(.p2-detail-media, .p2-detail-intro, .p2-price-panel, .p2-rating-row, .p2-guide-links article) {
+    background-color: var(--surface);
+  }
+  [data-design="2"] .p2-detail-page .p2-price-panel .p2-price-record { background: var(--surface-raised); }
+  [data-design="2"] .p2-detail-page .p2-detail-section .eyebrow { color: var(--accent); }
+}
+
+@media (min-width: 1024px) and (max-width: 1199px) {
+  [data-design="2"] .p2-home .p2-media-side { padding: 14px; gap: 7px; }
+  [data-design="2"] .p2-home .p2-media-thumbnails button:has(img) { width: 44px; height: 38px; }
+  [data-design="2"] .p2-home [data-artwork="elden-ring"] .p2-media-stage img[src$="elden-ring-scene.jpg"] { object-position: 16% center; }
+  [data-design="2"] .p2-games-page .p2-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  [data-design="2"] .p2-games-page .p2-reset { justify-self: start; align-self: end; }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  [data-design="2"] .p2-featured[data-artwork] { transition: --p2-art-ink 580ms ease-in-out; }
+}

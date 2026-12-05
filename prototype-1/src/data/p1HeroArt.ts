@@ -17,7 +17,7 @@ export const p1HeroArt: Readonly<Record<string, string>> = {
   'hela-of-mice-and-magic': '/assets/p1-hero-hela-of-mice-and-magic.jpg',
   'helldivers-2': '/assets/p1-hero-helldivers-2.jpg',
   'hollow-knight': '/assets/p1-hero-hollow-knight.jpg',
-  'marvels-spider-man': '/assets/p1-hero-marvels-spider-man.jpg',
+  'marvels-spider-man': '/assets/p1-spider-man-original-art.jpg',
   'monster-hunter-stories-3': '/assets/p1-hero-monster-hunter-stories-3.jpg',
   'mycopunk': '/assets/p1-hero-mycopunk.jpg',
   'pragmata': '/assets/p1-hero-pragmata.jpg',

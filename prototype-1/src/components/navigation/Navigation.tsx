@@ -4,7 +4,8 @@ import type { NavigationGroup } from '../../app/navigation'
 import { DesignLink } from './DesignLink'
 
 export function Navigation({ label, onNavigate, items = navigation }: { label: string; onNavigate?: () => void; items?: readonly NavigationGroup[] }) {
-  const { pathname } = useLocation()
+  const { pathname: route } = useLocation()
+  const pathname = route.replace(/^\/release-games(?=\/|$)/, '/games')
   const isActive = (to: string) => to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(`${to}/`)
   return <nav className="navigation" aria-label={label}>
     {items.map(group => <div className="navigation-group" role="group" aria-label={group.label} key={group.label}>

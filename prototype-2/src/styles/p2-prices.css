@@ -32,3 +32,24 @@
 @media (max-width: 640px) {
   [data-design="2"] .p2-price-panel { padding: 18px; }
 }
+
+[data-design="2"] .p2-desktop-prices :is(.p2-price-history-summary, .p2-platform-prices, .p2-recorded-promotions) {
+  display: grid;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+[data-design="2"] .p2-desktop-prices :is(.p2-price-history-summary, .p2-platform-prices, .p2-recorded-promotions) :is(h3, p, ul, ol) { margin: 0; }
+[data-design="2"] .p2-desktop-prices :is(.p2-price-history-summary, .p2-platform-prices, .p2-recorded-promotions) p {
+  color: var(--muted);
+  font-size: .83rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+[data-design="2"] .p2-desktop-prices :is(.p2-price-history-summary, .p2-platform-prices, .p2-recorded-promotions) a { color: var(--accent); font-size: .83rem; }
+[data-design="2"] .p2-desktop-prices :is(.p2-platform-prices ul, .p2-recorded-promotions ol) { list-style: none; padding: 0; }
+[data-design="2"] .p2-desktop-prices li { padding: 8px 0; border-bottom: 1px solid var(--border); }
+[data-design="2"] .p2-desktop-prices li:last-child { border-bottom: 0; }
+[data-design="2"] .p2-desktop-prices li > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; font-size: .87rem; }
+[data-design="2"] .p2-desktop-prices li > div span { font-variant-numeric: tabular-nums; }
+[data-design="2"] .p2-desktop-prices .p2-price-featured .p2-price-caveat { margin: 8px 0 0; color: var(--muted); }

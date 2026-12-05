@@ -1,31 +1,37 @@
 import { useEffect, useRef } from 'react'
-import { Link, useLocation, useNavigationType } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import type { FormEvent, MouseEvent } from 'react'
 import { EmptyState } from '../components/common/EmptyState'
 import { LocalImage } from '../components/common/LocalImage'
 import { PageHeader } from '../components/common/PageHeader'
+import { useP2Desktop } from '../app/p2Desktop'
+import { desktopGuides, desktopGuidesForGame } from '../data/p2DesktopContent'
 import { guidesForGame, p2Games, p2Guides } from '../data/p2Catalog'
 import { usePageQuery } from '../hooks/usePageQuery'
-import { rememberP2Return, safeGuidesReturnTo } from '../utils/p2ReturnContext'
+import { useP2ReturnScroll } from '../hooks/useP2ReturnScroll'
+import { rememberReturnClick, safeGuidesReturnTo } from '../utils/p2ReturnContext'
 import '../styles/ratings-design.css'
 import '../styles/p2-guides.css'
 
 const gamesPerPage = 6
 
 export function P2Guides() {
+  const desktop = useP2Desktop()
+  const catalogue = desktop ? desktopGuides : p2Guides
+  const gameGuides = desktop ? desktopGuidesForGame : guidesForGame
   const { params, update } = usePageQuery()
   const location = useLocation()
-  const navigationType = useNavigationType()
   const returnTo = safeGuidesReturnTo(`/guides${location.search}`)
+  const allGuides = params.get('catalog') === 'shared' ? '/guides?catalog=shared' : '/guides'
   const q = (params.get('q') ?? '').trim()
   const gameFilter = params.get('game') ?? ''
   const filteredGame = p2Games.find(game => game.id === gameFilter)
   const invalidGameFilter = Boolean(gameFilter && !filteredGame)
-  const categories = [...new Set(p2Guides.map(guide => guide.type))].sort()
+  const categories = [...new Set(catalogue.map(guide => guide.type))].sort()
   const rawType = params.get('type') ?? ''
   const category = categories.includes(rawType) ? rawType : ''
   const invalidCategory = Boolean(rawType && !category)
-  const selectedGuides = (id: string) => guidesForGame(id).filter(guide => !category || guide.type === category)
+  const selectedGuides = (id: string) => gameGuides(id).filter(guide => !category || guide.type === category)
   const games = invalidGameFilter || invalidCategory ? [] : p2Games.filter(game => (!q || game.title.toLowerCase().includes(q.toLowerCase())) && (!filteredGame || game.id === filteredGame.id) && selectedGuides(game.id).length > 0)
   const guideCount = games.reduce((sum, game) => sum + selectedGuides(game.id).length, 0)
   const pageCount = Math.max(1, Math.ceil(games.length / gamesPerPage))
@@ -48,31 +54,11 @@ export function P2Guides() {
     resultsHeading.current?.focus()
   }, [page])
 
-  useEffect(() => {
-    const y = (location.state as { restoreScroll?: number } | null)?.restoreScroll
-    if (navigationType !== 'PUSH' || typeof y !== 'number' || !Number.isFinite(y) || y < 0) return
-    let frame = 0
-    let attempts = 0
-    const restore = () => {
-      const available = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) - window.innerHeight
-      if (available >= y || attempts++ >= 120) {
-        window.scrollTo(0, y)
-        return
-      }
-      frame = requestAnimationFrame(restore)
-    }
-    frame = requestAnimationFrame(restore)
-    return () => cancelAnimationFrame(frame)
-  }, [location.state, navigationType])
+  useP2ReturnScroll()
 
   function detailHref(slug: string) {
     const search = new URLSearchParams({ returnTo })
     return `/games/${slug}?${search.toString()}`
-  }
-
-  function rememberOpen(event: MouseEvent<HTMLAnchorElement>, gameId: string) {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-    rememberP2Return(gameId, returnTo, window.scrollY)
   }
 
   function changeFilters(patch: Record<string, string | null>) {
@@ -112,20 +98,20 @@ export function P2Guides() {
     {invalidGameFilter && <div className="p2-filter-banner">
       <p>Unknown game filter: <strong>{gameFilter}</strong></p>
       <button type="button" onClick={() => changeFilters({ game: null })}>Clear filter</button>
-      <Link to="/guides">Show all games</Link>
+      <Link to={allGuides}>Show all games</Link>
     </div>}
     {filteredGame && <div className="p2-filter-banner">
       <p>Filtered by: <strong>{filteredGame.title}</strong></p>
       <button type="button" onClick={() => changeFilters({ game: null })}>Clear filter</button>
-      <Link to="/guides">Show all games</Link>
+      <Link to={allGuides}>Show all games</Link>
     </div>}
     <div className="p2-results-heading"><h2 ref={resultsHeading} tabIndex={-1}>Guide library</h2><p role="status" aria-live="polite">{games.length ? `Showing ${(page - 1) * gamesPerPage + 1}–${Math.min(page * gamesPerPage, games.length)} of ` : ''}{games.length} {games.length === 1 ? 'game' : 'games'} · {guideCount} {guideCount === 1 ? 'selected guide' : 'selected guides'}{q ? ` matching “${q}”` : ''}</p></div>
-    <details className="p2-guide-about"><summary>About these guides</summary><p>Steam guides come from the top-rated community listing; IGN and Nintendo Life pages are editor-selected. No view or like counts were available, so no popularity ranking is claimed. Each link opens a specific guide or game wiki; “Browse more guides” opens a directory. Platform and version notes appear where the source makes them clear. Older community guides may cover an earlier patch.</p></details>
+    <details className="p2-guide-about"><summary>About these guides</summary><p>{desktop ? "Selected articles, walkthroughs and manuals open at their source. Use “Browse more guides” to visit the game’s directory. Each article lists its source and check date. Version-specific advice applies to the edition or update shown." : "Steam guides come from the top-rated community listing; IGN and Nintendo Life pages are editor-selected. No view or like counts were available, so no popularity ranking is claimed. Each link opens a specific guide or game wiki; “Browse more guides” opens a directory. Platform and version notes appear where the source makes them clear. Older community guides may cover an earlier patch."}</p></details>
     {games.length ? <>
       <div className="p2-guide-grid">{visibleGames.map(game => {
         const guides = selectedGuides(game.id)
         return <article className="p2-guide-card" key={game.id}>
-          <div className="p2-guide-game"><Link className="p2-guide-cover" to={detailHref(game.slug)} onClick={event => rememberOpen(event, game.id)} aria-label={`${game.title} cover`}><LocalImage fallbackAlt={`Artwork unavailable for ${game.title}`} media={game.cover} /></Link><div><p className="p2-guide-source">{game.primaryGenre}</p><h2><Link to={detailHref(game.slug)} onClick={event => rememberOpen(event, game.id)}>{game.title}</Link></h2></div></div>
+          <div className="p2-guide-game"><Link className="p2-guide-cover" to={detailHref(game.slug)} onClick={event => rememberReturnClick(event, game.id, returnTo)} aria-label={`${game.title} cover`}><LocalImage fallbackAlt={`Artwork unavailable for ${game.title}`} media={game.cover} /></Link><div><p className="p2-guide-source">{game.primaryGenre}</p><h2><Link to={detailHref(game.slug)} onClick={event => rememberReturnClick(event, game.id, returnTo)}>{game.title}</Link></h2></div></div>
           <div className="p2-guide-body">
             <div className="p2-guide-entries">{guides.map(guide => <section key={guide.id} className="p2-guide-entry">
               <p className="p2-guide-type">{guide.type}</p>
@@ -133,7 +119,7 @@ export function P2Guides() {
               <p className="p2-guide-byline">{guide.source}</p>
               <p className="p2-guide-summary">{guide.summary}</p>
               {guide.versionNote && <p className="p2-guide-version">{guide.versionNote}</p>}
-              <details className="p2-guide-entry-details"><summary>Source details</summary><p>By {guide.author} · {guide.platform} · Checked {guide.checkedOn}</p><p>{guide.selection}</p></details>
+              <details className="p2-guide-entry-details"><summary>Source details</summary><p>By {guide.author} · {guide.platform} · Checked {guide.checkedOn}</p>{guide.selection && <p>{guide.selection}</p>}</details>
             </section>)}</div>
             <a className="p2-guide-browse" href={game.guideHubUrl} target="_blank" rel="noopener noreferrer">Browse more guides ↗</a>
           </div>
@@ -145,6 +131,6 @@ export function P2Guides() {
         {page < pageCount && <Link to={pageHref(page + 1)} onClick={onPageClick}>Next page</Link>}
       </nav>}
     </> : <EmptyState title="No guides found" description={gameFilter ? 'No guides match this game filter.' : 'Try another game name or clear the search.'} onReset={() => changeFilters({ q: null, game: null, type: null })} />}
-    <p className="p2-muted">External links only. NexusPlay does not host full guide text or embed videos. {p2Guides.length} guides across {p2Games.length} games.</p>
+    <p className="p2-muted">External links only. NexusPlay does not host full guide text or embed videos. {catalogue.length} guides across {p2Games.length} games.</p>
   </div>
 }

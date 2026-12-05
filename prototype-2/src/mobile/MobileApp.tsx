@@ -1,9 +1,9 @@
 import { lazy, Suspense, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { LocalImage } from '../components/common/LocalImage'
 import { CompareToggle } from '../components/compare/CompareToggle'
 import { LibraryStatusSelect } from '../components/library/LibraryActions'
-import { findP2Price, rankP2Recommendations } from '../utils/p2Recommendations'
+import { getP2Price } from '../utils/p2Prices'
 import { useCompare } from '../components/compare/compareContext'
 import { P2MediaGallery } from '../components/games/P2MediaGallery'
 import { formatCad, formatRating, p2ById, p2BySlug, p2Genres, primaryRating, type P2Game } from '../data/p2Catalog'
@@ -11,11 +11,11 @@ import { P2Compare } from '../pages/P2Compare'
 import { filterP2Games, p2Modes, p2Platforms, parseGamesQuery } from '../utils/p2GamesQuery'
 import { emitStudyAction, studyPath } from '../utils/p2Study'
 import { DemoGuide } from '../components/navigation/DemoGuide'
-import { useDemo } from '../app/demoContext'
+import { MobileMasthead, MobileDock, PhoneIcon } from './MobileChrome'
 import './mobile.css'
+import { MobileHome } from './MobileHome'
 
 const Controller = lazy(() => import('../pages/P2Controller'))
-const featured = rankP2Recommendations().slice(0, 4).map(({ game }) => game)
 
 type MobileView = { base: string; design: 'a' | 'b'; study: boolean }
 
@@ -30,23 +30,23 @@ function queryUrl(path: string, params: URLSearchParams) {
   return path + (params.size ? '?' + params.toString() : '')
 }
 
-function GameCard({ game, base, params, featured = false }: {
-  game: P2Game; base: string; params: URLSearchParams; featured?: boolean
+function GameCard({ game, base, params }: {
+  game: P2Game; base: string; params: URLSearchParams
 }) {
   const { platform } = parseGamesQuery(params)
   const rating = primaryRating(game)
-  const price = findP2Price(game, platform)
+  const price = getP2Price(game, platform)
   return <article className="np-mobile-game">
     <Link className="np-mobile-game-link" aria-label={game.title} to={queryUrl(base + '/discover/game/' + game.slug, params)}>
-      <LocalImage media={{ ...game.cover, alt: '' }} loading={featured ? 'eager' : 'lazy'} />
+      <LocalImage media={{ ...game.cover, alt: '' }} />
       <div>
-        <h3>{game.title}</h3>
-        <p>{game.primaryGenre} · {game.platforms.join(', ')}</p>
+        <p className="np-card-genre">{game.primaryGenre}</p><h3>{game.title}</h3>
+        <p>{game.platforms.join(' · ')}</p>
         {rating && <p>{formatRating(rating)} · {rating.source} · {rating.platform}</p>}
-        <p>{price ? formatCad(price.cents) + ' · ' + price.platform : 'No verified CAD price'}</p>
+        <p>{price ? 'From ' + formatCad(price.cents) + ' · ' + price.store : 'No verified CAD price'}</p>
       </div>
     </Link>
-    {!featured && <CompareToggle id={game.id} title={game.title} />}
+    <CompareToggle id={game.id} title={game.title} />
   </article>
 }
 
@@ -56,7 +56,7 @@ function SearchBox({ value, onChange }: { value: string; onChange(value: string)
   return <div className="np-mobile-search">
     <label htmlFor={id}>Search game titles</label>
     <div>
-      <input id={id} ref={input} type="search" enterKeyHint="search" value={value}
+      <input id={id} ref={input} type="search" placeholder="Search by title" enterKeyHint="search" value={value}
         onChange={event => onChange(event.target.value)} />
       {value && <button type="button" aria-label="Clear search" onClick={() => {
         onChange('')
@@ -66,94 +66,16 @@ function SearchBox({ value, onChange }: { value: string; onChange(value: string)
   </div>
 }
 
-function MobileHome({ base, design }: MobileView) {
-  const navigate = useNavigate()
-  const [query, setQuery] = useState('')
-  const featuredCards = featured.map(game => <GameCard key={game.id} base={base} game={game}
-    params={new URLSearchParams()} featured />)
-
-  if (design === 'b') return <>
-    <header className="np-mobile-intro">
-      <h1>Find your next game</h1>
-      <form className="np-mobile-home-search" onSubmit={event => {
-        event.preventDefault()
-        void navigate(queryUrl(base + '/discover', paramsWith(new URLSearchParams(), 'q', query.trim())))
-      }}>
-        <SearchBox value={query} onChange={setQuery} />
-        <button className="np-mobile-primary" type="submit">Search</button>
-      </form>
-      <Link className="np-mobile-back" to={base + '/discover'}>Discover games</Link>
-    </header>
-    <section aria-labelledby="np-mobile-featured-heading">
-      <h2 id="np-mobile-featured-heading">Featured games</h2>
-      <div className="np-mobile-results">{featuredCards}</div>
-    </section>
-  </>
-
-  return <>
-    <header className="np-mobile-intro">
-      <h1>Find your next game</h1>
-      <p>Browse games by platform, genre and your budget.</p>
-      <Link className="np-mobile-primary" to={base + '/discover'}>Discover games</Link>
-    </header>
-    <FeaturedReel>{featuredCards}</FeaturedReel>
-  </>
-}
-
-function FeaturedReel({ children }: { children: React.ReactNode }) {
-  const reel = useRef<HTMLDivElement>(null)
-  const [edges, setEdges] = useState({ start: true, end: false })
-
-  useEffect(() => {
-    const element = reel.current
-    if (!element) return
-    const update = () => {
-      const start = element.scrollLeft <= 1
-      const end = element.scrollLeft + element.clientWidth >= element.scrollWidth - 1
-      setEdges(previous => previous.start === start && previous.end === end ? previous : { start, end })
-    }
-    update()
-    element.addEventListener('scroll', update, { passive: true })
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update)
-    observer?.observe(element)
-    return () => {
-      observer?.disconnect()
-      element.removeEventListener('scroll', update)
-    }
-  }, [])
-
-  function move(direction: -1 | 1) {
-    const element = reel.current
-    const card = element?.firstElementChild
-    if (!element || !card) return
-    const gap = Number.parseFloat(getComputedStyle(element).columnGap)
-    element.scrollBy({ left: direction * (card.getBoundingClientRect().width + gap) })
-  }
-
-  return <>
-    <div className="np-mobile-section-heading">
-      <h2>Featured games</h2>
-      <div className="np-mobile-reel-controls" role="group" aria-label="Featured carousel controls">
-        <button type="button" aria-label="Previous featured game" disabled={edges.start} onClick={() => move(-1)}>←</button>
-        <button type="button" aria-label="Next featured game" disabled={edges.end} onClick={() => move(1)}>→</button>
-      </div>
-    </div>
-    <div className="np-mobile-reel" role="region" aria-label="Featured games carousel" ref={reel} tabIndex={0}>
-      {children}
-    </div>
-  </>
-}
-
 function MobileDiscover({ base, design }: MobileView) {
   const [params, setParams] = useSearchParams()
   const { query: { genre, platform, mode }, range, results } = mobileResults(params)
   const conditions = [genre, platform, mode, range ? formatCad(range.min * 100) + ' – ' + formatCad(range.max * 100) : ''].filter(Boolean)
 
   return <>
-    <h1>Discover</h1>
+    <header className="np-index-title"><p className="np-kicker">{design === 'a' ? 'The game index' : 'Game catalogue'}</p><h1>Discover</h1></header>
     <div className="np-mobile-discover-controls">
       <SearchBox value={params.get('q') ?? ''} onChange={value => setParams(paramsWith(params, 'q', value), { replace: true })} />
-      <Link className="np-mobile-primary" to={queryUrl(base + '/discover/filters', params)}>Filters</Link>
+      <Link className="np-mobile-primary" to={queryUrl(base + '/discover/filters', params)}><PhoneIcon name="filter" />Filters</Link>
     </div>
     {design === 'b' && <label className="np-mobile-quick-platform">Quick platform
       <select value={platform} onChange={event => setParams(paramsWith(params, 'platform', event.target.value), { replace: true })}>
@@ -169,7 +91,7 @@ function MobileDiscover({ base, design }: MobileView) {
       <GameCard key={game.id} base={base} game={game} params={params} />)}
     </div> : <div className="np-mobile-empty">
       <h2>No games match</h2>
-      <p>Try a different title or adjust your filters.</p>
+      <p>Try a different title or adjust your filters.</p><button type="button" onClick={() => setParams(new URLSearchParams(), { replace: true })}>Clear search and filters</button>
     </div>}
   </>
 }
@@ -205,7 +127,7 @@ function mobileResults(params: URLSearchParams) {
   const range = readMobileRange(params)
   const results = filterP2Games(query).filter(game => {
     if (!range) return true
-    const price = findP2Price(game, query.platform)
+    const price = getP2Price(game, query.platform)
     return price !== undefined && price.cents >= range.min * 100 && price.cents <= range.max * 100
   })
   return { query, range, results }
@@ -243,7 +165,7 @@ function MobileFilters({ base, study }: MobileView) {
 
   return <>
     <Link className="np-mobile-back" to={back} replace>← Discover</Link>
-    <h1>Filters</h1>
+    <header className="np-index-title"><p className="np-kicker">Refine discovery</p><h1>Filters</h1></header>
     <ChipGroup label="Genre" options={p2Genres} value={genre} onChange={value => choose('genre', value)} />
     <ChipGroup label="Platform" options={p2Platforms} value={platform} onChange={value => choose('platform', value)} />
     <ChipGroup label="Game mode" options={p2Modes} value={mode} onChange={value => choose('mode', value)} />
@@ -274,7 +196,7 @@ function MobileFilters({ base, study }: MobileView) {
 }
 
 
-function MobileDetails({ base, study }: MobileView) {
+function MobileDetails({ base, study, design }: MobileView) {
   const { key: visitId, state } = useLocation()
   const fromCompare = (state as { fromMobileCompare?: boolean } | null)?.fromMobileCompare === true
   const { slug } = useParams()
@@ -285,20 +207,27 @@ function MobileDetails({ base, study }: MobileView) {
   const back = queryUrl(base + (fromCompare ? '/compare' : '/discover'), params)
   if (!game) return <><h1>Game not found</h1><Link to={back}>Return to {fromCompare ? 'Compare' : 'Discover'}</Link></>
 
-  return <MobileGameDetails key={game.id + ':' + initial} game={game} initial={initial} back={back} fromCompare={fromCompare} study={study} />
+  return <MobileGameDetails key={game.id + ':' + initial} game={game} initial={initial} back={back} fromCompare={fromCompare} study={study} design={design} />
 }
 
-function MobileGameDetails({ game, initial, back, fromCompare, study }: { game: P2Game; initial: string; back: string; fromCompare: boolean; study: boolean }) {
+function MobileGameDetails({ game, initial, back, fromCompare, study, design }: { design: MobileView['design']; game: P2Game; initial: string; back: string; fromCompare: boolean; study: boolean }) {
   const [platform, setPlatform] = useState(initial)
   const selectedPlatform = game.platforms.find(item => item === platform) ?? game.platforms[0]
-  const price = findP2Price(game, selectedPlatform)
+  const price = getP2Price(game, selectedPlatform)
+  const rating = primaryRating(game)
   return <>
     <Link className="np-mobile-back" to={back}>← {fromCompare ? 'Compare' : 'Discover'}</Link>
     <div className="np-mobile-detail-header">
       <LocalImage media={game.cover} loading="eager" />
-      <div><h1>{game.title}</h1><p>{game.primaryGenre} · {game.platforms.join(', ')}</p></div>
+      <div><p className="np-kicker">{game.primaryGenre}</p><h1>{game.title}</h1><p>{game.platforms.join(' · ')}</p></div>
     </div>
-    <p>{game.description}</p>
+    {design === 'b' ? <>
+      <div className="np-store-facts" aria-label="Game at a glance">
+        <a href="#np-ratings"><span>Player rating</span><strong>{rating ? formatRating(rating) : 'No record'}</strong><small>{rating ? rating.source + ' · ' + rating.platform : 'Source unavailable'}</small></a>
+        <a href="#np-prices"><span>{selectedPlatform} price</span><strong>{price ? formatCad(price.cents) : 'No record'}</strong><small>{price ? price.store + ' · CAD' : 'No verified quote'}</small></a>
+      </div>
+      <details className="np-store-about"><summary>About {game.title}</summary><p>{game.description}</p></details>
+    </> : <p className="np-game-story">{game.description}</p>}
     <div className="np-mobile-detail-actions">
       {!study && <LibraryStatusSelect game={game} />}
       <CompareToggle id={game.id} title={game.title} />
@@ -311,10 +240,11 @@ function MobileGameDetails({ game, initial, back, fromCompare, study }: { game: 
         <dt>Platforms</dt><dd>{game.platformDetails.join(', ')}</dd>
         <dt>Release date</dt><dd><time dateTime={game.releaseDate}>{game.releaseDate}</time></dd>
       </dl>
-      <h3>Player ratings</h3>
+    </section><section id="np-ratings" className="np-mobile-detail-block"><h2>Player ratings</h2>
       {game.ratings.length > 0 ? <ul>{game.ratings.map(rating =>
         <li key={rating.url}><a href={rating.url} target="_blank" rel="noopener noreferrer">{formatRating(rating)} · {rating.source} · {rating.platform} ↗</a> · {rating.countLabel} ratings</li>
       )}</ul> : <p>No verified player ratings.</p>}
+    </section><section id="np-prices" className="np-mobile-detail-block"><h2>Recorded prices</h2>
       <label className="np-mobile-price-selector">CAD price platform
         <select value={selectedPlatform} onChange={event => setPlatform(event.target.value)}>
           {game.platforms.map(item => <option key={item}>{item}</option>)}
@@ -328,26 +258,37 @@ function MobileGameDetails({ game, initial, back, fromCompare, study }: { game: 
 }
 
 function MobileCompare({ base, study }: MobileView) {
-  const { ids } = useCompare()
+  const { ids, add } = useCompare()
   useEffect(() => { if (study && ids.length === 2) emitStudyAction({ type: 'compare', ids }) }, [ids, study])
-  return <P2Compare basePath={base} study={study} />
+  return <>
+    <P2Compare basePath={base} study={study} />
+    {!study && !ids.length && <section className="np-pair-pick" aria-label="Suggested comparison">
+      <div className="np-pair-art">{['hades', 'elden-ring'].map(id => {
+        const game = p2ById.get(id)!
+        return <LocalImage key={id} media={{ ...game.cover, alt: '' }} />
+      })}</div>
+      <div><p className="np-kicker">Suggested pairing</p><h2>Hades &amp; Elden Ring</h2>
+        <p>Short escape attempts or a long journey through the Lands Between?</p>
+        <button className="np-mobile-primary" type="button" onClick={() => { add('hades'); add('elden-ring') }}>Compare this pair</button>
+      </div>
+    </section>}
+  </>
 }
-
-const navItems = [
-  { name: 'Home', path: '', icon: '⌂' },
-  { name: 'Discover', path: '/discover', icon: '⌕' },
-  { name: 'Compare', path: '/compare', icon: '⇄' },
-  { name: 'Controller', path: '/controller', icon: '✥' },
-]
 
 export function MobileApp({ study = false, taskPrompt }: { study?: boolean; taskPrompt?: string } = {}) {
   const { design } = useParams()
-  const { mode: demoMode } = useDemo()
   const location = useLocation()
   const { ids, remove } = useCompare()
 
   const { pathname, search } = location
   const discoverKey = /\/mobile\/[ab]\/discover$/.test(pathname) ? pathname + search : ''
+  useEffect(() => {
+    const viewport = document.querySelector<HTMLMetaElement>('meta[name="viewport"]')
+    if (!viewport || viewport.content.includes('viewport-fit')) return
+    const original = viewport.content
+    viewport.content = original + ', viewport-fit=cover'
+    return () => { viewport.content = original }
+  }, [])
   const lastPath = useRef('')
   const discoverScroll = useRef(new Map<string, number>())
 
@@ -371,22 +312,10 @@ export function MobileApp({ study = false, taskPrompt }: { study?: boolean; task
 
   return <div className={'np-mobile np-mobile-' + design} data-mobile-design={design}>
     <a href="#np-mobile-content" className="np-mobile-skip">Skip to content</a>
-    <header className="np-mobile-header">
-      <Link to={base} className="np-mobile-brand">NexusPlay</Link>
-      <span>Design {design.toUpperCase()}</span>
-      {!study && <div className="np-mobile-variants">
-        <Link to="/">Desktop site</Link>
-        <Link to={design === 'a' ? '/mobile/b' : '/mobile/a'}>Design {design === 'a' ? 'B' : 'A'}</Link>
-      </div>}
-    </header>
-    <nav className="np-mobile-nav" aria-label="Mobile navigation">
-      {navItems.map(item => <NavLink key={item.path} to={base + item.path + (item.path === '/discover' || item.path === '/compare' ? browseSearch : '')} end={!item.path}>
-        {design === 'a' && <span aria-hidden="true">{item.icon}</span>}{item.name}
-      </NavLink>)}
-    </nav>
+    <MobileMasthead key={pathname} base={base} design={design} study={study} />
+    <MobileDock base={base} browseSearch={browseSearch} count={ids.length} />
     <main className="np-mobile-content" id="np-mobile-content" tabIndex={-1}>
       {!study && <DemoGuide />}
-      {!demoMode && !study && <Link className="np-mobile-demo-link" to="/demo">Classroom Demo</Link>}
       {study && <aside className="np-mobile-study-task">
         <p role="status">{taskPrompt}</p>
         <Link className="np-mobile-study-link" to={studyPath}>Return to usability study</Link>
